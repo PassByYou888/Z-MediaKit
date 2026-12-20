@@ -1,0 +1,45 @@
+# Z-MediaKit — LLM context file
+
+## Identity
+- Repo: PassByYou888/Z-MediaKit — pure-Pascal (Delphi + FPC) audio/video media container, playback and streaming library.
+- License: GPL-3.0-or-later. Third-party attribution: THIRD_PARTY_NOTICES.md + LICENSES/.
+- Core: `src/` — 14 units, namespace `MediaKit.*`, 23,859 lines (renamed from `Z.MediaKit.*` via Pascal Unit Rewrite).
+- Dependency closure: `dep/` — 444 files, original `Z.*` names: Z base library, Z.MemoryRaster/Agg/JLS/JPEG/WEBP, Z.MP3.*, Z.AAC.*, Z.FLAC.*, Z.Opus.*, Z.MiniAudio.* (18/36 units), Z.h264.* (30), Z.h265.* (14) plus Win64 COFF/SIMD sources.
+- FFmpeg and x265 are NOT in this repo; FFmpeg is an independent external interop target.
+
+## Units in src/
+- MediaKit.Container.Types — TContainerFormat (cfMP4, cfMKV, cfFLAC), TCodecKind (ckUnknown, ckH264, ckH265, ckMP3, ckAAC, ckFLAC, ckOpus), track/sample records.
+- MediaKit.Container.Base — TContainerWriterBase / TContainerReaderBase abstract classes.
+- MediaKit.Container.MP4 / MKV / FLAC — container backends.
+- MediaKit.Container — TContainerWriter (Create(cfMP4, 'out.mp4'), SetVideoTrack(ckH264, W, H, FPSNum, FPSDen, CodecPrivate), SetAudioTrackMP3(SR, Ch, Kbps), AddVideoFrame, AddAudioFrame, Finish), TContainerReader (OpenFile, OpenStream, TrackCount, TrackInfo, SampleCount, ReadSample), helpers: ContainerDetectFileFormat, ContainerProbeFile, ContainerDescribeFile, ContainerMuxRawFilesEx(cfMP4, 'in.h264', 'in.mp3', 'out.mp4', 25, 1, ckMP3, Err), ContainerDemuxFile.
+- MediaKit.Container.Codec — codec registry (TH264VideoCodec, TH265VideoCodec, TMP3AudioCodec, TAACAudioCodec, TFLACAudioCodec, TOpusAudioCodec) + Annex-B/AVCC/HEVCC/ADTS/OpusHead helpers, SPS parsing, MP3/AAC probing.
+- MediaKit.Container.Encode — TH264ContainerVideoEncoder, TH265ContainerVideoEncoder, TContainerAudioEncoder, TFLACCaptureStream (encoding helpers on top of codecs).
+- MediaKit.FormatCenter — TMediaFileFormat registry: names, extensions, MIME, canonical extension, support queries.
+- MediaKit.Net — TNetSocket/TNetListener/TNetUdpSocket + resolver (Windows Winsock / POSIX).
+- MediaKit.Stream — TContainerFileSource, TContainerStreamSink, TStreamSample, TStreamMediaInfo, Base64/Hex/NAL utilities.
+- MediaKit.RTSP — TRTSPClient, TRtspConnReader, TRtpDepacketizer (H.264/H.265/AAC/MP3/Opus/FLAC), SDP parser: pull and push.
+- MediaKit.RTMP — TRtmpClient, AMF values: handshake, chunk stream, commands, push/pull.
+- MediaKit.Player — TContainerPlayer: OpenFile, Play, Pause, Stop, Seek, Update, SetVolume, CurrentFrame: TMRaster; audio via Z.MiniAudio.Device; video via Z.h264/Z.h265 decoders; audio-master A/V sync (concept from TFFMPEG_Player_Sync_Tool3, author's own separate code).
+
+## Build
+- FPC/Delphi: add `src` and `dep` to unit search path. pmmake: `pmmake demo\pmmake.pms --dry-run` then `--build --mode=Release`.
+- Verified 2026-12-20 with FPC 3.2.2 Win64 Release: 3/3 demos build; smoke: _179 EncodeLab 4/0, _180 MoviePlayer 32/0, _181 StreamLab 4/0.
+- Demos use `-smoke` for unattended self-test; logs `*_run.log`, screenshots `*_screen.png` next to exe; fixtures generated next to exe (not committed).
+
+## Demos (demo/)
+- _179_MediaKit_EncodeLab — mux H.264/H.265 + MP3 to MP4/MKV, probe outputs. Buttons: `Encode MP4 (H.264 + MP3)`, `Encode MKV (H.265 + MP3)`, `Encode Both`, `Probe Outputs`.
+- _180_MediaKit_MoviePlayer — play MP4/MKV (H.264/H.265 + MP3/AAC/FLAC/Opus), MiniAudio, audio-master sync. Path: Movie → Open → Play → Seek/Volume → Stop.
+- _181_MediaKit_StreamLab — RTSP/RTMP push/pull self-test. Path: Protocol + Mode → File → Port/URL → Start; Stop.
+
+## License — key third-party components
+- Z.h265.* — FFmpeg HEVC derived (LGPL-2.1-or-later), via Z-H265.
+- Z.h264.* — Fev/David Pethes H.264 (GPLv3-or-later) via Z-H264.
+- Z.Opus.* — libopus 1.5.2 ports (BSD-3-Clause, 18 files); Z.Opus.pas/Ogg.pas author's MIT.
+- Z.MP3.* / Z.AAC.* / Z.FLAC.* / Z.MiniAudio.* — author's own (MIT standalone; part of GPL-3.0-or-later combined work here). MP3 follows CC0 miniaudio/minimp3 lineage.
+- Z.Agg.* (AGG 2.4), Z.JLS.* (MIT pascal_jls; CharLS BSD-3 arithmetic), Z.Delphi.JsonDataObjects (MIT), Z.Cipher.imp_TBlowfish.inc (Apache-2.0 mbed TLS), IJG JPEG, libwebp (BSD-3-Clause), Z.MD5.pas (MPL-2.0 or LGPL-3.0-or-later; LGPL used).
+- Z.AES.pas / Z.Int128.pas replaced with clean-room implementations from Z-H265 compliance.
+- Residual risks: embedded bitmap font resources licence unknown; Serpent reference implementation no separate licence; codec patents (HEVC/H.264/AAC/MP3) not licensed by GPL.
+
+## Verification references
+- source-data/codebuilder/Z-MediaKit.code_cfg — 11 rules export config (machine absolute paths kept for audit).
+- source-data/pascal-unit-rewriter/{job.json, Z-MediaKit.OX2, Z-MediaKit_Model.OX2} — 14 unit rename records.
