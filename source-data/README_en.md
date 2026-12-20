@@ -36,5 +36,5 @@ audit record: every source rule, filter list, exclusion and rename rule can be c
 
 - Export summary for this round: `rules used 11, files selected 467, files copied 192, files
   excluded 3, files patched 274, directives ok 274, directives bad 0, errors 0, RESULT: SUCCESS`.
-- The 444 files in `dep/` are a dependency-closure snapshot; they are not upgraded automatically from
+- The 492 files in `dep/` are a dependency-closure snapshot (including the FFmpeg 9.0.2 binding, LCL OpenGL interface and FMX draw interfaces); they are not upgraded automatically from
   the mother tree. Recompute the closure and re-audit licensing when the mother tree changes.
