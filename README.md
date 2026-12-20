@@ -153,6 +153,25 @@ pmmake demo\pmmake.pms --build --mode=Release
   不追求与 x265 完全等价；
 - 仓库只做 Windows x64 实编译验证，Linux/macOS 的 MiniAudio 后端单元随 `dep/` 带入但未在 CI 上验证。
 
+## 相关项目：Z 系音视频技术体系
+
+Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库**和**基础音频支持库**组成。各仓库之间**没有强制代码依赖**，都能单独复制使用；但在技术体系上它们同属一个整体，由上层应用框架把编解码库集结成一套完整的纯 Pascal 媒体栈。
+
+- **音视频应用框架（上层，集结编解码库）**
+  - **[Z-MediaKit](https://github.com/PassByYou888/Z-MediaKit)** —— 纯 Pascal 音视频容器、播放与流媒体框架：原生完成 MP4 / MKV / FLAC 的封装与解封装，调度 H.264 / H.265 视频编解码与 MP3 / AAC / FLAC / Opus 音频编解码（在 `dep/` 中以 `Z.*` 原名随库提供），支持 RTSP / RTMP 推流拉流和以音频为主时钟的原生播放器。
+  - **[MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)** —— 应用级 Pascal 音频框架：把 MP3 / AAC / FLAC / Opus 四个基础音频编解码库（以 `MA.MP3.*` / `MA.AAC.*` / `MA.FLAC.*` / `MA.Opus.*` 形态）连同 MiniAudio 引擎、播放与采集、混音和空间音效集结为一套统一的 `MA.*` 音频栈。
+- **基础视频支持库（视频编解码，独立仓库）**
+  - **[Z-H264](https://github.com/PassByYou888/Z-H264)** —— 纯 Pascal H.264 Baseline 编解码库：Annex-B 裸流读写门面、片级并行多线程编码、多线程解码、Win64 x64 SIMD，GPL-3.0-or-later。
+  - **[Z-H265](https://github.com/PassByYou888/Z-H265)** —— 纯 Pascal H.265/HEVC 帧内 IRAP 编解码库：Annex-B 裸流读写门面、16x16 CTB 帧内编码与解码、片级并行多线程和帧级批解码、Win64 x64 SIMD，GPL-3.0-or-later。
+- **基础音频支持库（音频编解码，四个库互不依赖）**
+  - **[Z-MP3](https://github.com/PassByYou888/Z-MP3)** —— 独立的纯 Pascal MP3 编解码库（MPEG-1 Layer III 编码器 + 解码器，支持 WAV / ID3 / Xing-LAME）。
+  - **[Z-AAC](https://github.com/PassByYou888/Z-AAC)** —— 独立的纯 Pascal AAC-LC 编解码库（支持 ADTS / M4A / WAV 读写）。
+  - **[Z-Flac](https://github.com/PassByYou888/Z-Flac)** —— 独立的纯 Pascal 原生 FLAC 编解码库。
+  - **[Z-Opus](https://github.com/PassByYou888/Z-Opus)** —— 独立的纯 Pascal Opus（CELT-only）与 Ogg Opus 编解码库。
+- **构建工具**：**[Z-PasMake / pmmake](https://github.com/PassByYou888/Z-PasMake)** —— 上述仓库的演示工程统一由 pmmake 生成与构建。
+
+**本仓库在体系中的位置**：本仓库（Z-MediaKit）是音视频方向的**应用框架**，把**基础视频支持库** [Z-H264](https://github.com/PassByYou888/Z-H264)（`Z.h264.*`）、[Z-H265](https://github.com/PassByYou888/Z-H265)（`Z.h265.*`）与**基础音频支持库** [Z-MP3](https://github.com/PassByYou888/Z-MP3)（`Z.MP3.*`）、[Z-AAC](https://github.com/PassByYou888/Z-AAC)（`Z.AAC.*`）、[Z-Flac](https://github.com/PassByYou888/Z-Flac)（`Z.FLAC.*`）、[Z-Opus](https://github.com/PassByYou888/Z-Opus)（`Z.Opus.*`）连同 MiniAudio 播放子集（完整的音频应用框架见 [MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)）集结在 `dep/` 中，再叠加自己的 MP4 / MKV / FLAC 容器、原生播放器与 RTSP / RTMP 推拉流，形成完整的纯 Pascal 音视频体系。上游各库仍是可独立使用的仓库，本仓库不改变它们的独立性。
+
 ## 6. 授权与法律风险自评清单
 
 **算法与著作权**
@@ -193,5 +212,5 @@ pmmake demo\pmmake.pms --build --mode=Release
 ## 8. 作者与相关链接
 
 - 作者：老张（PassByYou888），2026
-- 同系已开源仓库：Z-H264、Z-H265、Z-AAC、Z-Flac、Z-MP3、Z-Opus、MiniAudioPortPascal
+- 同系已开源仓库（Z 系音视频技术体系）：[Z-H264](https://github.com/PassByYou888/Z-H264)、[Z-H265](https://github.com/PassByYou888/Z-H265)、[Z-MP3](https://github.com/PassByYou888/Z-MP3)、[Z-AAC](https://github.com/PassByYou888/Z-AAC)、[Z-Flac](https://github.com/PassByYou888/Z-Flac)、[Z-Opus](https://github.com/PassByYou888/Z-Opus)、[MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)
 - 许可与第三方说明：[`LICENSE`](LICENSE) · [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) · [`LICENSES/`](LICENSES/)
