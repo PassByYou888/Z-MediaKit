@@ -364,6 +364,15 @@ begin
   Ext := NormalizeExtToken(Ext);
   if Ext = '.' then
     Exit;
+  { Prefer the format whose canonical extension is an exact match. This keeps
+    ambiguous aliases such as .mp4 (M4A accepts .mp4 as an alias, but MP4 is
+    the canonical container profile) deterministic. }
+  for F := Succ(Low(TMediaFileFormat)) to High(TMediaFileFormat) do
+    if LowerCase(cFormatTable[F].CanonicalExtension) = Ext then
+      begin
+        Result := F;
+        Exit;
+      end;
   for F := Succ(Low(TMediaFileFormat)) to High(TMediaFileFormat) do
     begin
       List := LowerCase(cFormatTable[F].Extensions);
