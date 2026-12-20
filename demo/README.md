@@ -1,8 +1,9 @@
-# demo — 十二台 MediaKit 实验台（Lazarus / Free Pascal）
+# demo — 十三台 MediaKit 实验台（Lazarus / Free Pascal）
 
-十二台演示都只依赖仓库内的 `..\src`、`..\dep` 与 `demo\_common`，不需要安装任何第三方组件。
+十三台演示都只依赖仓库内的 `..\src`、`..\dep` 与 `demo\_common`，不需要安装任何第三方组件。
 其中 `_179`～`_181` 是原有的三台核心实验台（读取 exe 同目录素材），`_182`～`_190` 是九台新增的
-自包含实验台（运行时由 `_common\MediaKitDemoMedia.pas` 即时生成合成音视频素材）。
+自包含实验台（运行时由 `_common\MediaKitDemoMedia.pas` 即时生成合成音视频素材），`_191` 是
+OpenGL 渲染→FFmpeg 9.0.2 编码→MediaKit 封装→FFmpeg 解码实验台（需要 FFmpeg 动态库）。
 
 所有窗口正文不小于 12pt，窗口顶部固定显示 **PURPOSE**（用途）与 **CLICK PATH**（点击路径）。
 
@@ -14,7 +15,7 @@ pmmake demo\pmmake.pms --dry-run
 pmmake demo\pmmake.pms --build --mode=Release
 ```
 
-`pmmake.pms` 会自动发现十二台 demo 的 `.lpr`：缺少 `.lpi` 时生成、已有 `.lpi` 时校正，并用
+`pmmake.pms` 会自动发现十三台 demo 的 `.lpr`：缺少 `.lpi` 时生成、已有 `.lpi` 时校正，并用
 `lazbuild` 构建；产物放在 `demo\Binary\`，单元中间文件放在 `demo\Temp\dcu\`（两者都已 gitignore）。
 也可以单独用 `lazbuild` 构建某个 `.lpi`。
 
@@ -23,13 +24,14 @@ pmmake demo\pmmake.pms --build --mode=Release
 
 ## 目录说明
 
-- `pmmake.pms`：十二台 demo 的统一构建脚本。
+- `pmmake.pms`：十三台 demo 的统一构建脚本。
 - `_common/`：共享界面外壳 `MediaKitDemoBase.pas`（统一布局、日志、日志落盘、截图与自测计数）与合成素材生成器 `MediaKitDemoMedia.pas`（用正弦音和移动色块生成 MP4/MKV/FLAC）。
 - `_179_MediaKit_EncodeLab/`：封装实验台（`.lpr/.lpi/.lfm/.pas`）。
 - `_180_MediaKit_MoviePlayer/`：原生播放器（`.lpr/.lpi/.lfm/.pas`）。
 - `_181_MediaKit_StreamLab/`：流媒体实验台（`.lpr/.lpi/.lfm/.pas`）。
 - `_182_MediaKit_FormatAtlas/` ～ `_190_MediaKit_QualityLadderLab/`：九台自包含实验台（`.lpr/.lpi/.pas`，界面由共享外壳在代码中创建）。
-- `screenshots/`：十二张 q50 JPEG 窗口截图；每张都由对应 demo 的 `-smoke` 运行产生，原图为 exe 同目录 PNG。
+- `_191_MediaKit_OpenGLRenderLab/`：OpenGL 渲染→FFmpeg 编码实验台（`.lpr/.lpi/_Form.pas`，额外依赖 Lazarus 的 `LazOpenGLContext` 包；右侧为实时 OpenGL 预览，运行输出 `*_gl_ffmpeg.mp4` 与 `*_gl_frame0.png`）。
+- `screenshots/`：十三张 q50 JPEG 窗口截图；每张都由对应 demo 的 `-smoke` 运行产生，原图为 exe 同目录 PNG。
 - 每台运行日志写到 exe 同目录的 `*_run.log`，窗口截图写到 `*_screen.png`；`-smoke` 为无人工点击的自动自测开关。
 
 ## 三台核心实验台
@@ -88,6 +90,12 @@ pmmake demo\pmmake.pms --build --mode=Release
   - 点击路径：`Run All Checks`。
   - 自测：pass=9 fail=0。
 
+- **`_191_MediaKit_OpenGLRenderLab`**
+  - 用途：验证渲染→编码→封装→解码链路：`TDrawEngine_OpenGL` 呈现渐变+移动光条场景，`CaptureToRaster` 抓 GL 帧，FFmpeg 9.0.2 `libx264` 编 15 帧，MediaKit 封 MP4，探针校验后再由 FFmpeg 解码回 15 帧。
+  - 点击路径：右侧实时 OpenGL 预览 → `Run All Checks`（或 `-smoke`）；输出 `*_gl_ffmpeg.mp4`、`*_gl_frame0.png`。
+  - 自测：pass=17 fail=0（FPC 3.2.2 Win64 / Release，FFmpeg `9.0.2-full_build-www.gyan.dev`）。
+  - 动态库：设置 `MEDIAKIT_FFMPEG_DIR`，或把 FFmpeg 9.0.2 的 `win64` 目录放到 exe 同级/上级 `ffmpeg` 目录；本机默认也查找 `X:\ffmpeg\prebuilt\win64`。预编译包见 [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases)。
+
 ## 截图
 
 每张截图都由对应 demo 的 `-smoke` 运行真实生成，原图为 PNG，此处提供 q50 JPEG 版本。
@@ -139,5 +147,9 @@ pmmake demo\pmmake.pms --build --mode=Release
 ![QualityLadderLab](screenshots/_190_MediaKit_QualityLadderLab.jpg)
 
 `_190_MediaKit_QualityLadderLab`：QParam 22/30/38 的质量阶梯与体积对比（9/0）。
+
+![OpenGLRenderLab](screenshots/_191_MediaKit_OpenGLRenderLab.jpg)
+
+`_191_MediaKit_OpenGLRenderLab`：OpenGL 渲染预览、抓帧、FFmpeg 9.0.2 编码与 MediaKit MP4 封装闭环（17/0）。
 
 第三方与许可信息见仓库根目录 [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)。
