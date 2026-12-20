@@ -13,9 +13,11 @@
 - `src/`、`demo/`、`source-data/` 与文档为作者原创；`dep/` 是编译和演示本库所必需的依赖闭包，
   其中混合了作者原创单元（Z 基础库、光栅库、音频集成层等）、同作者已开源的音频/视频组件
   （Z-MP3、Z-AAC、Z-Flac、Z-Opus、Z-H264、Z-H265）以及多个第三方组件。**`dep/` 不是全部作者原创**。
-- **本仓库不包含 FFmpeg 源码或 FFmpeg 二进制**。`MediaKit.Player.pas` 注释中提到的
+- **本仓库不包含 FFmpeg 二进制或原生源码**。`dep/Z.FFMPEG.*.pas` / `.inc` 是作者按 FFmpeg 9.0.2
+  公共 C ABI 整理的 Pascal 动态绑定（LGPL-2.1-or-later）；运行期共享库由用户从
+  `FFMPEG-9.0.2-ForPascal` 仓库 Releases 另行下载，不随本仓库分发。`MediaKit.Player.pas` 注释中提到的
   `X:\ffmpeg\Z.FFMPEG.Player3.pas` 是作者本人的另一套独立库（Z 系 FFMPEG 封装），
-  仅用于说明音画同步模型的设计来源；FFmpeg 本身是独立的外部互操作对象。
+  仅用于说明音画同步模型的设计来源。
 - 在本次合规整理中，`dep/Z.AES.pas` 与 `dep/Z.Int128.pas` 已采用 Z-H265 合规整改后的
   独立编写洁净实现（FIPS-197 AES 与 128 位整数运算），不再包含原先来源未留档的第三方实现。
 - H.264/AVC、H.265/HEVC、AAC、MP3 等标准涉及独立的专利许可体系，**GPL 只涉及版权，不授予专利许可**；
@@ -25,7 +27,7 @@
 
 ### 1.1 Z-MediaKit 本体（`src/`、`demo/`、`source-data/`、文档）
 
-- **文件**: `src/MediaKit.*.pas` 14 个单元；`demo/` 三台 Lazarus/FPC 实验台；`source-data/`；根文档。
+- **文件**: `src/MediaKit.*.pas` 15 个单元；`demo/` 十三台 Lazarus/FPC 实验台；`source-data/`；根文档。
 - **版权**: Copyright (C) 2026 老张 (PassByYou888)。
 - **许可**: GPL-3.0-or-later（与根许可相同）。
 - **说明**: 纯 Pascal 容器封装/解封装（MP4 / MKV / FLAC）、编解码调度、播放器、RTSP/RTMP 流媒体层
@@ -157,6 +159,14 @@
   已采用 Z-H265 合规整改后的独立编写 128 位整数实现，不含该上游代码。
 - 两个单元随本仓库按 GPL-3.0-or-later 分发。母体 `X:\` 根目录的同名文件仍为旧版，
   后续如回灌母体需按 Z-H265 合规记录同步替换。
+
+### 1.11 FFmpeg 9.0.2 动态绑定、LCL OpenGL 与 FMX 绘制接口
+
+- **文件**: `dep/Z.FFMPEG.*.pas`（10 个）、`dep/Z.FFMPEG.*.inc`（14 个）、`dep/Z.DrawEngine.LCL.OpenGL.pas`、`dep/ZDrawEngineLCLOpenGL.pas/.lpk`、`dep/Z.DrawEngine.FMX.pas`、`dep/Z.DrawEngine.SlowFMX.pas`、`dep/Z.DrawEngine.ControlBoxForFMX.pas`、`dep/Z.DrawEngine.FMXCharacterMapBuilder.pas` 及其依赖的 `Z.MediaCenter.pas`、`Z.ZDB*.pas`。
+- **来源**: 作者老张（PassByYou888）整理/编写的 Z 系 FFmpeg 9.0.2 绑定与绘制接口，对应公开仓库 <https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal>。
+- **许可**: FFmpeg 绑定文件头声明 LGPL-2.1-or-later（与 FFmpeg 一致），许可全文见 [`LICENSES/LGPL-2.1.txt`](LICENSES/LGPL-2.1.txt)；LCL/FMX 绘制接口为作者原创 Z 系单元，随本仓库按 GPL-3.0-or-later 分发。
+- **二进制边界**: 本仓库不含 FFmpeg 共享库或 `.7z` 预编译包；`FFMPEG-9.0.2-ForPascal` Releases 中的预编译二进制为 GPL v3（`--enable-gpl`、静态链接 libx264；win64 full build 另含 libx265），不改变本仓库源码的 GPL-3.0-or-later 分发口径。
+- **修改声明**: `dep/` 中的绑定与接口文件仅统一了 `{$I Z.Define.inc}` 相对 include 路径，未修改协议/API 语义。
 
 ## 2. 仍需注意的来源/合规边界
 
