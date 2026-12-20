@@ -10,8 +10,9 @@
 # ===========================================================================
 
 defaults begin
-  # LCL for .lfm demos, VCL for .dfm demos, console otherwise.
-  kind        = auto;
+  # Every demo in this repository is an LCL forms app (the _182-_190 labs
+  # build their controls in code and therefore have no .lfm beside the .lpr).
+  kind        = lcl;
   optimize    = 2;
   debuginfo   = on;
   modes       = Debug, Release;
@@ -20,7 +21,7 @@ defaults begin
   # The shared MediaKit sources live in ..\src, the Z base/raster/codec
   # dependency closure lives in ..\dep.  Relative to each demo's .lpi these
   # become "..", "..\..\src" and "..\..\dep".
-  unitpath    = '.', '..\src', '..\dep';
+  unitpath    = '.', '_common', '..\src', '..\dep';
   # Keep Delphi projects free of search paths: the author builds with global
   # library paths, so a .dproj must carry standard settings only.
   emitpaths   = off;
@@ -32,7 +33,7 @@ discover '.' begin
   kinds    = both;
   missing  = generate;
   existing = correct;
-  kind     = auto;
+  kind     = lcl;
   output   = 'Binary';
   intdir   = '..\Temp\dcu\${project}';
 end
