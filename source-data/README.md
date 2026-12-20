@@ -35,4 +35,4 @@
 
 - 本轮导出日志摘要：`rules used 11, files selected 467, files copied 192, files excluded 3,
   files patched 274, directives ok 274, directives bad 0, errors 0, RESULT: SUCCESS`。
-- `dep/` 的 444 个文件是依赖闭包快照，不从母体自动升级；母体变化后须重算闭包并重新审计许可。
+- `dep/` 的 492 个文件是依赖闭包快照（含 FFmpeg 9.0.2 绑定、LCL OpenGL 与 FMX 绘制接口），不从母体自动升级；母体变化后须重算闭包并重新审计许可。
