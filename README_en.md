@@ -1,0 +1,194 @@
+# Z-MediaKit
+
+**Z-MediaKit is a pure-Pascal (Delphi / Free Pascal) audio/video media container, playback and
+streaming library.** It natively muxes and demuxes MP4 / MKV / FLAC, drives the bundled H.264/H.265
+video codecs and MP3/AAC/FLAC/Opus audio codecs directly, supports RTSP/RTMP push and pull, and
+ships an audio-master A/V-synchronised native player. No FFmpeg and no C DLLs.
+
+- Layout: **`src/` (MediaKit core, 14 `MediaKit.*` units / 23,859 lines) + `dep/` (Z dependency
+  closure, 444 files)** + `demo/` (three buildable Lazarus lab apps) + `source-data/` (CodeBuilder /
+  PRP configuration)
+- License: **GPL-3.0-or-later** (third-party attribution in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md))
+- Chinese docs: [`README.md`](README.md) · AI summary: [`llms.txt`](llms.txt)
+
+## 1. What this library does
+
+| Capability | Description | Main units |
+|---|---|---|
+| Container muxing | MP4 / MKV writing and FLAC output; track setup, sample writing, codec-private maintenance | `MediaKit.Container`, `MediaKit.Container.Base`, `MediaKit.Container.MP4`, `MediaKit.Container.MKV`, `MediaKit.Container.FLAC` |
+| Container demuxing | MP4 / MKV / FLAC reading, format detection, track and sample index, probe description | `MediaKit.Container`, `MediaKit.Container.Types` |
+| Codec plumbing | Annex-B splitting for H.264/H.265, SPS/PPS/VPS parsing, AVCC/HEVCC/ADTS/OpusHead building, sample ↔ bitstream conversion for MP3/AAC/FLAC/Opus | `MediaKit.Container.Codec`, `MediaKit.Container.Encode` |
+| Native player | MP4/MKV playback; video frames decoded to `TMRaster`; audio through MiniAudio; audio-master clock sync, seek/pause/volume | `MediaKit.Player` |
+| Streaming | Frame source/sink abstraction, Base64/Hex/NAL helpers, RTSP client (OPTIONS/DESCRIBE/SETUP/PLAY/PAUSE/TEARDOWN, RTP depacketiser, TCP interleaved), RTMP client (handshake, chunk, AMF, publish/play) | `MediaKit.Stream`, `MediaKit.RTSP`, `MediaKit.RTMP`, `MediaKit.Net` |
+| Format centre | Unified extension / MIME / name / magic-byte detection into `TMediaFileFormat` with codec support queries | `MediaKit.FormatCenter` |
+
+The codecs themselves are independent libraries by the same author, bundled in `dep/`
+(`Z.MP3.*`, `Z.AAC.*`, `Z.FLAC.*`, `Z.Opus.*`, `Z.h264.*`, `Z.h265.*`, `Z.MiniAudio.*`) and wrapped
+by `MediaKit.Container.Codec`. **FFmpeg is an independent external library** and is not part of this
+repository; it is only used as an interop check target (for example probing outputs with ffprobe).
+
+## 2. Repository layout
+
+```text
+Z-MediaKit/
+├─ src/                  MediaKit core (14 MediaKit.* units, ~24k lines)
+├─ dep/                  Z dependency closure (444 files, original Z.* names, see dep/README.md)
+│  ├─ Z base library (Z.Core, Z.MemoryStream, Z.Json, ...)
+│  ├─ raster library (Z.MemoryRaster, Z.Agg.*, Z.JLS.*, ...)
+│  ├─ audio codecs (Z.MP3.*, Z.AAC.*, Z.FLAC.*, Z.Opus.*) and Z.MiniAudio.*
+│  └─ video codecs (Z.h264.*, Z.h265.* with Win64 SIMD .obj files)
+├─ demo/                 three Lazarus/FPC lab apps + pmmake.pms + screenshots/
+├─ source-data/          CodeBuilder config and PRP rename data (audit/replay)
+├─ LICENSES/             full third-party license texts
+├─ THIRD_PARTY_NOTICES.md  file-level third-party attribution
+├─ LICENSE               GPL-3.0-or-later
+├─ README.md / README_en.md / llms.txt
+```
+
+## 3. Quick start
+
+Add `src` and `dep` to the unit search path — a fresh clone contains every dependency:
+
+```powershell
+# Free Pascal example
+fpc -Mdelphi -Fu src -Fu dep -FE out your_program.dpr
+```
+
+Delphi: add `src;dep` to Search path. FPC/Lazarus: add `src;dep` to Other unit files
+(`pmmake.pms` already configures relative paths).
+
+### 3.1 Probe a media file
+
+```pascal
+uses
+  MediaKit.Container, MediaKit.Container.Types;
+
+var
+  R: TContainerReader;
+begin
+  R := TContainerReader.Create;
+  try
+    if R.OpenFile('movie.mp4') then
+      WriteLn(ContainerDescribeFile('movie.mp4'))
+    else
+      WriteLn('open failed: ', R.LastError);
+  finally
+    R.Free;
+  end;
+end;
+```
+
+### 3.2 Mux raw streams into MP4 / MKV
+
+```pascal
+var
+  Err: string;
+begin
+  // H.264 Annex-B + MP3 elementary streams into MP4 (or cfMKV + ckH265)
+  if not ContainerMuxRawFilesEx(cfMP4, 'in.h264', 'in.mp3', 'out.mp4',
+    25, 1, ckMP3, Err) then
+    WriteLn('mux failed: ', Err);
+end;
+```
+
+For sample-by-sample writing use `TContainerWriter`: `SetVideoTrack(ckH264, W, H, FPSNum, FPSDen,
+CodecPrivate)` → `SetAudioTrackMP3(44100, 2, 128)` → `AddVideoFrame` / `AddAudioFrame` → `Finish`.
+
+### 3.3 Player and streaming
+
+- Player: `TContainerPlayer.OpenFile` → `Play` / `Pause` / `Seek` / `SetVolume` → `Stop`; video
+  frames come from `CurrentFrame` as `TMRaster`, audio goes through `Z.MiniAudio.Device`.
+- Streaming: `MediaKit.RTSP.TRTSPClient` and `MediaKit.RTMP.TRtmpClient` expose `Pull` / `Push`;
+  frame sources and sinks come from `MediaKit.Stream` (`TContainerFileSource`,
+  `TContainerStreamSink`). See `demo/_181_MediaKit_StreamLab` for a full working example.
+
+## 4. Build and the three demos
+
+```powershell
+pmmake demo\pmmake.pms --dry-run
+pmmake demo\pmmake.pms --build --mode=Release
+```
+
+| Demo | Purpose | Click path | `-smoke` result |
+|---|---|---|---|
+| `_179_MediaKit_EncodeLab` | Mux H.264/H.265 + MP3 into MP4 / MKV and probe | pick inputs → `Encode MP4 (H.264 + MP3)` / `Encode MKV (H.265 + MP3)` → `Probe Outputs` | pass=4 fail=0 |
+| `_180_MediaKit_MoviePlayer` | Native MP4/MKV playback (H.264/H.265 + four audio codecs, audio-master sync) | `Movie` → `Open` → `Play` → drag `Seek`/`Volume` → `Stop` | pass=32 fail=0 |
+| `_181_MediaKit_StreamLab` | RTSP / RTMP push and pull self-test | pick `Protocol` and `Mode` → pick a bundled `File` → set `Port`/`URL` → `Start` / `Stop` | pass=4 fail=0 |
+
+On 2026-12-20 the repository was rebuilt with FPC 3.2.2 Win64 / Release before and after the
+namespace rename: both builds succeeded 3/3 and the `-smoke` numbers above were re-measured. Media
+fixtures (`*_h264.h264`, `*_h265.h265`, `*_mp3.mp3`, test movies) are generated next to the exe by
+the demos and library API and are not committed.
+
+## 5. Status, verification and known limits
+
+**Verified (2026-12-20, FPC 3.2.2 Win64, Release)**
+
+- CodeBuilder export: `rules used 11, files selected 467, files copied 192, files excluded 3,
+  files patched 274, directives bad 0, errors 0, RESULT: SUCCESS`;
+- PRP rename `Z.MediaKit.*` → `MediaKit.*`: rebuild 3/3, smoke 4/0, 32/0, 4/0;
+- After the license remediation (clean AES/Int128, attribution headers, GPL licence files) the full
+  build and the three smoke runs passed again;
+- No `Z.MediaKit` / `Z.MediaKit.*` references remain under `src/` or `demo/`.
+
+**Limits and not covered**
+
+- Delphi was not recompiled in this round (`.lpi` files are FPC/Lazarus projects; Delphi projects
+  follow the `emitpaths=off` convention and can be created by the user);
+- `dep/` carries the 18 of 36 MiniAudio units needed by the closure (player subset); the full stack
+  lives in the MiniAudioPortPascal repository;
+- The player pre-decodes the video track into a frame list before clock-paced presentation, aimed at
+  ordinary local movies and demo fixtures;
+- RTSP/RTMP are client implementations (pull + push); there is no server/listener mode (the Serve
+  button in the demo is a self-test stub);
+- Containers cover MP4 / MKV / FLAC (no TS/WebM/MOV); H.265 encoding is an intra-IRAP subset and
+  does not aim for x265 parity;
+- Only Windows x64 was actually compiled; Linux/macOS MiniAudio backends ship in `dep/` but are not
+  exercised by CI.
+
+## 6. Licensing and legal risk self-check
+
+**Algorithms and copyright**
+
+- [x] `src/`, `demo/`, `source-data/` and docs are original work under **GPL-3.0-or-later**;
+- [x] `dep/Z.AES.pas` and `dep/Z.Int128.pas` are independent clean-room implementations (same as the
+      Z-H265 remediation), replacing old code with no recorded licence;
+- [x] Third-party derivatives are listed file by file: FFmpeg HEVC derived parts
+      (LGPL-2.1-or-later), Fev/Z-H264 (GPL-3.0-or-later), libopus 1.5.2 port (BSD-3-Clause),
+      miniaudio port (upstream Unlicense/MIT-0), AGG 2.4, pascal_jls (MIT), CharLS (BSD-3-Clause),
+      JsonDataObjects (MIT), mbed TLS Blowfish (Apache-2.0), IJG, libwebp (BSD-3-Clause), FastMD5
+      (MPL-2.0 or LGPL-3.0-or-later) — see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md);
+- [x] License texts are in [`LICENSES/`](LICENSES/); all of the above are compatible with
+      GPL-3.0-or-later;
+- [ ] **Not fully verified**: the original font licence of the embedded bitmap font resources
+      (`MemoryRaster_DefaultFont.RES` etc.) is not on record, and the Serpent reference
+      implementation in `Z.Cipher.imp_TSerpent.inc` has no separate licence statement. Resolve or
+      replace before a commercial release (see THIRD_PARTY_NOTICES.md section 2).
+
+**Patents**
+
+- H.264/AVC, H.265/HEVC, AAC and MP3 may involve independent patent pools/owners (Access Advance,
+  Via LA, etc.); the GPL covers copyright only and grants **no patent licence**; the author provides
+  no FTO or patent warranty for commercial distribution;
+- FLAC and Opus are designed as royalty-free open standards, but patents are territorial and
+  time-limited and no absolute guarantee is given.
+
+**External dependencies**
+
+- [x] No FFmpeg source/binary and no x265 source are included; references to them are for format
+      compatibility and test comparison only;
+- [x] No third-party code beyond the components listed under `dep/`; absolute machine paths kept in
+      `source-data/` are audit metadata only and contain no credentials.
+
+## 7. Screenshots
+
+| EncodeLab | MoviePlayer | StreamLab |
+|---|---|---|
+| ![EncodeLab](demo/screenshots/_179_MediaKit_EncodeLab.jpg) | ![MoviePlayer](demo/screenshots/_180_MediaKit_MoviePlayer.jpg) | ![StreamLab](demo/screenshots/_181_MediaKit_StreamLab.jpg) |
+| `_179_MediaKit_EncodeLab`: MP4/MKV mux + probe (4/0) | `_180_MediaKit_MoviePlayer`: native player (32/0) | `_181_MediaKit_StreamLab`: RTSP/RTMP push-pull (4/0) |
+
+## 8. Author and links
+
+- Author: 老张 (PassByYou888), 2026
+- Sibling repositories: Z-H264, Z-H265, Z-AAC, Z-Flac, Z-MP3, Z-Opus, MiniAudioPortPascal
+- Licensing: [`LICENSE`](LICENSE) · [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) · [`LICENSES/`](LICENSES/)
