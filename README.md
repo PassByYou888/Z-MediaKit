@@ -21,7 +21,7 @@ FFmpeg 9.0.2 Pascal 绑定适配层和 LCL OpenGL / Delphi FMX 渲染接口。
 - **原生播放器**：播放 MP4/MKV，视频帧解码为 `TMRaster`，音频经 MiniAudio 输出，支持音频主时钟同步、Seek、暂停与音量控制。主要单元：`MediaKit.Player`。
 - **流式传输**：提供帧源与帧汇抽象、Base64/Hex/NAL 打包工具，以及 RTSP 客户端（OPTIONS/DESCRIBE/SETUP/PLAY/PAUSE/TEARDOWN、RTP 解包、TCP Interleaved）和 RTMP 客户端（handshake、chunk、AMF、publish/play）。主要单元：`MediaKit.Stream`、`MediaKit.RTSP`、`MediaKit.RTMP`、`MediaKit.Net`。
 - **格式中心**：把扩展名、MIME、名称和文件头特征统一映射到 `TMediaFileFormat`，并提供编解码支持查询。主要单元：`MediaKit.FormatCenter`。
-- **FFmpeg 9.0.2 可选适配**：`MediaKit.FFmpeg` 提供 `TMediaKitFFmpegEncoder`（`TMRaster` 帧 → FFmpeg H.264 → MediaKit MP4 封装）、`TMediaKitFFmpegDecoder`（MP4 → `TMRaster` 帧）以及 `MediaKitFFmpegLoad` 动态库加载与诊断。FFmpeg 二进制不随仓库提交，可到 [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases) 获取各平台预编译包。主要单元：`MediaKit.FFmpeg`。
+- **FFmpeg 9.0.2 可选适配**：`MediaKit.FFmpeg` 提供 `TMediaKitFFmpegEncoder`（`TMRaster` 帧 → FFmpeg H.264 → MediaKit MP4 封装）、`TMediaKitFFmpegDecoder`（MP4 → `TMRaster` 帧）以及 `MediaKitFFmpegLoad` 动态库加载与诊断。FFmpeg 二进制不随仓库提交；各平台预编译包已作为本仓库 [Releases v1.0.0](https://github.com/PassByYou888/Z-MediaKit/releases/tag/v1.0.0) 的附件提供，也可到 [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases) 获取。主要单元：`MediaKit.FFmpeg`。
 - **渲染接口**：`dep/` 收纳 Lazarus/LCL OpenGL 呈现接口（`Z.DrawEngine.LCL.OpenGL`、`ZDrawEngineLCLOpenGL`）与 Delphi FMX 绘制接口（`Z.DrawEngine.FMX`、`SlowFMX`、`ControlBoxForFMX`、`FMXCharacterMapBuilder`），用于把自绘画面、纹理或控件截图接入编码输出链路。
 
 原生编解码能力来自同作者的独立库，仓库内以 `dep/`（`Z.MP3.*`、`Z.AAC.*`、`Z.FLAC.*`、`Z.Opus.*`、
@@ -223,8 +223,8 @@ Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库
 
 **外部依赖**
 
-- [x] 本仓库不包含 FFmpeg 二进制或原生源码，也不包含任何 x265 源码；`dep/Z.FFMPEG.*` 是按 FFmpeg 9.0.2 公共 C ABI 整理的 Pascal 动态绑定（LGPL-2.1-or-later），运行期共享库由用户从
-      [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases) 另行获取；FFmpeg 预编译二进制为 GPL v3，不随本仓库分发；
+- [x] 本仓库源码树不包含 FFmpeg 二进制或原生源码，也不包含任何 x265 源码；`dep/Z.FFMPEG.*` 是按 FFmpeg 9.0.2 公共 C ABI 整理的 Pascal 动态绑定（LGPL-2.1-or-later），运行期共享库可从
+      [本仓库 Releases](https://github.com/PassByYou888/Z-MediaKit/releases/tag/v1.0.0) 或 [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases) 获取；FFmpeg 预编译二进制为 GPL v3，不随仓库源码树分发；
 - [x] 除 `dep/` 所列组件外无其他第三方代码；`source-data/` 中保留的机器绝对路径仅为审计信息，
       不含可达凭证或私有服务信息。
 
