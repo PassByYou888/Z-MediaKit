@@ -12,7 +12,8 @@ unit MediaKitDemoBase;
 interface
 
 uses
-  SysUtils, Classes, Forms, Controls, StdCtrls, ExtCtrls, Graphics, LCLType;
+  SysUtils, Classes, Forms, Controls, StdCtrls, ExtCtrls, Graphics, LCLType,
+  Z.MemoryRaster;
 
 type
   TMediaKitDemoForm = class(TForm)
@@ -27,6 +28,8 @@ type
     FStatusPanel: TPanel;
     FStatusLabel: TLabel;
     FMemo: TMemo;
+    FPreviewHost: TPanel;
+    FPreviewRaster: TMRaster;
     FButtonCount: Integer;
     FPassCount: Integer;
     FFailCount: Integer;
@@ -43,6 +46,14 @@ type
     procedure BeginRun(const AName: string);
     function EndRun: Boolean;
     procedure SaveOutputs;
+    { Optional right-hand preview area used by the rendering demos. Returns a
+      client-aligned panel below a caption bar; the caller parents its viewer
+      control there. Existing text-only demos never call this. }
+    function EnablePreview(const ACaption: string; AWidth: Integer = 560): TPanel;
+    { The raster is borrowed (not owned) and is stamped over the preview area
+      when SaveOutputs builds the form screenshot, because a GDI window capture
+      cannot see an OpenGL surface. }
+    procedure SetPreviewRaster(ARaster: TMRaster);
     property PassCount: Integer read FPassCount;
     property FailCount: Integer read FFailCount;
   public
@@ -253,6 +264,44 @@ begin
   Inc(FButtonCount);
 end;
 
+function TMediaKitDemoForm.EnablePreview(const ACaption: string;
+  AWidth: Integer): TPanel;
+var
+  LLabel: TLabel;
+begin
+  FPreviewHost := TPanel.Create(Self);
+  FPreviewHost.Parent := Self;
+  FPreviewHost.Width := AWidth;
+  FPreviewHost.BevelOuter := bvLowered;
+  FPreviewHost.Color := RGBToColor(12, 18, 28);
+  FPreviewHost.ParentColor := False;
+
+  LLabel := TLabel.Create(Self);
+  LLabel.Parent := FPreviewHost;
+  LLabel.Align := alTop;
+  LLabel.Height := 30;
+  LLabel.Alignment := taCenter;
+  LLabel.Layout := tlCenter;
+  LLabel.AutoSize := False;
+  LLabel.Caption := ACaption;
+  LLabel.Font.Name := 'Segoe UI';
+  LLabel.Font.Height := -16;
+  LLabel.Font.Style := [fsBold];
+  LLabel.Font.Color := clWhite;
+  LLabel.ParentFont := False;
+
+  Result := TPanel.Create(Self);
+  Result.Parent := FPreviewHost;
+  Result.Align := alClient;
+  Result.BevelOuter := bvNone;
+  Result.Color := RGBToColor(8, 12, 20);
+  Result.ParentColor := False;
+
+  FMemo.Align := alNone;
+  FPreviewHost.Align := alRight;
+  FMemo.Align := alClient;
+end;
+
 procedure TMediaKitDemoForm.ButtonClicked(Sender: TObject);
 begin
   Application.ProcessMessages;
@@ -314,10 +363,19 @@ begin
   Result := FFailCount = 0;
 end;
 
+procedure TMediaKitDemoForm.SetPreviewRaster(ARaster: TMRaster);
+begin
+  FPreviewRaster := ARaster;
+end;
+
 procedure TMediaKitDemoForm.SaveOutputs;
 var
   bmp: Graphics.TBitmap;
   png: Graphics.TPortableNetworkGraphic;
+  LOrigin, LPreview: TPoint;
+  LRect: TRect;
+  LTmp: string;
+  LPic: Graphics.TPortableNetworkGraphic;
 begin
   if FSaved then
     Exit;
@@ -340,6 +398,32 @@ begin
           GetFormImage(bmp);
           if (bmp.Width > 0) and (bmp.Height > 0) then
             begin
+              if (FPreviewHost <> nil) and (FPreviewRaster <> nil) and
+                (FPreviewRaster.Width > 0) and (FPreviewRaster.Height > 0) then
+                begin
+                  LOrigin := Self.ClientToScreen(Point(0, 0));
+                  LPreview := FPreviewHost.ClientToScreen(Point(0, 30));
+                  LRect.Left := LPreview.X - LOrigin.X;
+                  LRect.Top := LPreview.Y - LOrigin.Y;
+                  LRect.Right := LRect.Left + FPreviewHost.ClientWidth;
+                  LRect.Bottom := LRect.Top + FPreviewHost.ClientHeight - 30;
+                  if (LRect.Right > LRect.Left) and (LRect.Bottom > LRect.Top) then
+                    begin
+                      LTmp := FShotPath + '.preview.png';
+                      FPreviewRaster.SaveToFile(LTmp);
+                      if FileExists(LTmp) then
+                        begin
+                          LPic := Graphics.TPortableNetworkGraphic.Create;
+                          try
+                            LPic.LoadFromFile(LTmp);
+                            bmp.Canvas.StretchDraw(LRect, LPic);
+                          finally
+                            LPic.Free;
+                            DeleteFile(LTmp);
+                          end;
+                        end;
+                    end;
+                end;
               png.Assign(bmp);
               png.SaveToFile(FShotPath);
             end;
