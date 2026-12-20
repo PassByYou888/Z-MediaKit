@@ -5,22 +5,21 @@ streaming library.** It natively muxes and demuxes MP4 / MKV / FLAC, drives the 
 video codecs and MP3/AAC/FLAC/Opus audio codecs directly, supports RTSP/RTMP push and pull, and
 ships an audio-master A/V-synchronised native player. No FFmpeg and no C DLLs.
 
-- Layout: **`src/` (MediaKit core, 14 `MediaKit.*` units / 23,859 lines) + `dep/` (Z dependency
-  closure, 444 files)** + `demo/` (three buildable Lazarus lab apps) + `source-data/` (CodeBuilder /
-  PRP configuration)
-- License: **GPL-3.0-or-later** (third-party attribution in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md))
+- `src/` is the MediaKit core: 14 `MediaKit.*` units, about 24k lines.
+- `dep/` is the Z dependency closure (444 files) — every source file needed to build ships with the repository.
+- `demo/` contains 12 buildable Lazarus lab apps; 9 of them are fully self-contained and need no external media.
+- `source-data/` keeps the CodeBuilder config and PRP rename data for audit and replay.
+- License: **GPL-3.0-or-later** (third-party attribution in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).
 - Chinese docs: [`README.md`](README.md) · AI summary: [`llms.txt`](llms.txt)
 
 ## 1. What this library does
 
-| Capability | Description | Main units |
-|---|---|---|
-| Container muxing | MP4 / MKV writing and FLAC output; track setup, sample writing, codec-private maintenance | `MediaKit.Container`, `MediaKit.Container.Base`, `MediaKit.Container.MP4`, `MediaKit.Container.MKV`, `MediaKit.Container.FLAC` |
-| Container demuxing | MP4 / MKV / FLAC reading, format detection, track and sample index, probe description | `MediaKit.Container`, `MediaKit.Container.Types` |
-| Codec plumbing | Annex-B splitting for H.264/H.265, SPS/PPS/VPS parsing, AVCC/HEVCC/ADTS/OpusHead building, sample ↔ bitstream conversion for MP3/AAC/FLAC/Opus | `MediaKit.Container.Codec`, `MediaKit.Container.Encode` |
-| Native player | MP4/MKV playback; video frames decoded to `TMRaster`; audio through MiniAudio; audio-master clock sync, seek/pause/volume | `MediaKit.Player` |
-| Streaming | Frame source/sink abstraction, Base64/Hex/NAL helpers, RTSP client (OPTIONS/DESCRIBE/SETUP/PLAY/PAUSE/TEARDOWN, RTP depacketiser, TCP interleaved), RTMP client (handshake, chunk, AMF, publish/play) | `MediaKit.Stream`, `MediaKit.RTSP`, `MediaKit.RTMP`, `MediaKit.Net` |
-| Format centre | Unified extension / MIME / name / magic-byte detection into `TMediaFileFormat` with codec support queries | `MediaKit.FormatCenter` |
+- **Container muxing**: writes MP4 / MKV and native FLAC files, sets up audio/video tracks, appends samples and maintains codec-private data. Main units: `MediaKit.Container`, `MediaKit.Container.Base`, `MediaKit.Container.MP4`, `MediaKit.Container.MKV`, `MediaKit.Container.FLAC`.
+- **Container demuxing**: reads MP4 / MKV / FLAC, detects the container format, indexes tracks and samples, and builds probe descriptions. Main units: `MediaKit.Container`, `MediaKit.Container.Types`.
+- **Codec plumbing**: splits H.264 / H.265 Annex-B, parses SPS/PPS/VPS, builds AVCC/HEVCC/ADTS/OpusHead, converts between samples and bitstreams, and provides `TContainerEncoder` to encode rasters and PCM directly into a container. Main units: `MediaKit.Container.Codec`, `MediaKit.Container.Encode`.
+- **Native player**: plays MP4/MKV, decodes video frames into `TMRaster`, sends audio through MiniAudio, and supports audio-master clock sync, seek, pause and volume. Main unit: `MediaKit.Player`.
+- **Streaming**: provides frame source/sink abstractions, Base64/Hex/NAL helpers, an RTSP client (OPTIONS/DESCRIBE/SETUP/PLAY/PAUSE/TEARDOWN, RTP depacketiser, TCP interleaved) and an RTMP client (handshake, chunk, AMF, publish/play). Main units: `MediaKit.Stream`, `MediaKit.RTSP`, `MediaKit.RTMP`, `MediaKit.Net`.
+- **Format centre**: maps extensions, MIME types, names and magic bytes into `TMediaFileFormat`, with codec-support queries. Main unit: `MediaKit.FormatCenter`.
 
 The codecs themselves are independent libraries by the same author, bundled in `dep/`
 (`Z.MP3.*`, `Z.AAC.*`, `Z.FLAC.*`, `Z.Opus.*`, `Z.h264.*`, `Z.h265.*`, `Z.MiniAudio.*`) and wrapped
@@ -29,21 +28,12 @@ repository; it is only used as an interop check target (for example probing outp
 
 ## 2. Repository layout
 
-```text
-Z-MediaKit/
-├─ src/                  MediaKit core (14 MediaKit.* units, ~24k lines)
-├─ dep/                  Z dependency closure (444 files, original Z.* names, see dep/README.md)
-│  ├─ Z base library (Z.Core, Z.MemoryStream, Z.Json, ...)
-│  ├─ raster library (Z.MemoryRaster, Z.Agg.*, Z.JLS.*, ...)
-│  ├─ audio codecs (Z.MP3.*, Z.AAC.*, Z.FLAC.*, Z.Opus.*) and Z.MiniAudio.*
-│  └─ video codecs (Z.h264.*, Z.h265.* with Win64 SIMD .obj files)
-├─ demo/                 three Lazarus/FPC lab apps + pmmake.pms + screenshots/
-├─ source-data/          CodeBuilder config and PRP rename data (audit/replay)
-├─ LICENSES/             full third-party license texts
-├─ THIRD_PARTY_NOTICES.md  file-level third-party attribution
-├─ LICENSE               GPL-3.0-or-later
-├─ README.md / README_en.md / llms.txt
-```
+- `src/`: MediaKit core, 14 `MediaKit.*` units, about 24k lines. `MediaKit.Container*.pas` covers container I/O, shared types, codec plumbing and encoding helpers; `MediaKit.FormatCenter.pas` is the format centre; `MediaKit.Net.pas` provides native sockets and polling; `MediaKit.Stream.pas` provides frame sources/sinks and stream helpers; `MediaKit.RTSP.pas` and `MediaKit.RTMP.pas` are the two protocol clients; `MediaKit.Player.pas` is the native A/V-synchronised player.
+- `dep/`: Z dependency closure, 444 files, keeping the original `Z.*` names. It contains the Z base library (`Z.Core`, `Z.MemoryStream`, `Z.Json`, ...), raster library (`Z.MemoryRaster`, `Z.Agg.*`, `Z.JLS.*`, ...), audio codecs (`Z.MP3.*`, `Z.AAC.*`, `Z.FLAC.*`, `Z.Opus.*`) plus `Z.MiniAudio.*`, and video codecs (`Z.h264.*`, `Z.h265.*` with Win64 SIMD `.obj` files). See [`dep/README.md`](dep/README.md) for file-level details.
+- `demo/`: 12 Lazarus/FPC lab apps, the shared build script `pmmake.pms`, shared UI/media helpers in `_common/`, and 12 screenshots under `screenshots/`.
+- `source-data/`: CodeBuilder configuration and PRP rename data for audit and replay.
+- `LICENSES/`: full third-party licence texts; `THIRD_PARTY_NOTICES.md`: file-level attribution; `LICENSE`: GPL-3.0-or-later.
+- Root documents: `README.md`, `README_en.md`, `llms.txt`.
 
 ## 3. Quick start
 
@@ -54,8 +44,8 @@ Add `src` and `dep` to the unit search path — a fresh clone contains every dep
 fpc -Mdelphi -Fu src -Fu dep -FE out your_program.dpr
 ```
 
-Delphi: add `src;dep` to Search path. FPC/Lazarus: add `src;dep` to Other unit files
-(`pmmake.pms` already configures relative paths).
+Delphi: add `src;dep` to Search path. FPC/Lazarus: add `src;dep` to Other unit files (`pmmake.pms`
+already configures relative paths, including `_common` for demo projects).
 
 ### 3.1 Probe a media file
 
@@ -98,27 +88,59 @@ CodecPrivate)` → `SetAudioTrackMP3(44100, 2, 128)` → `AddVideoFrame` / `AddA
 
 - Player: `TContainerPlayer.OpenFile` → `Play` / `Pause` / `Seek` / `SetVolume` → `Stop`; video
   frames come from `CurrentFrame` as `TMRaster`, audio goes through `Z.MiniAudio.Device`.
-- Streaming: `MediaKit.RTSP.TRTSPClient` and `MediaKit.RTMP.TRtmpClient` expose `Pull` / `Push`;
+- Streaming: `MediaKit.RTSP.TRTSPClient` and `MediaKit.RTMP.TRTmpClient` expose `Pull` / `Push`;
   frame sources and sinks come from `MediaKit.Stream` (`TContainerFileSource`,
   `TContainerStreamSink`). See `demo/_181_MediaKit_StreamLab` for a full working example.
 
-## 4. Build and the three demos
+## 4. Build and the twelve demos
 
 ```powershell
 pmmake demo\pmmake.pms --dry-run
 pmmake demo\pmmake.pms --build --mode=Release
 ```
 
-| Demo | Purpose | Click path | `-smoke` result |
-|---|---|---|---|
-| `_179_MediaKit_EncodeLab` | Mux H.264/H.265 + MP3 into MP4 / MKV and probe | pick inputs → `Encode MP4 (H.264 + MP3)` / `Encode MKV (H.265 + MP3)` → `Probe Outputs` | pass=4 fail=0 |
-| `_180_MediaKit_MoviePlayer` | Native MP4/MKV playback (H.264/H.265 + four audio codecs, audio-master sync) | `Movie` → `Open` → `Play` → drag `Seek`/`Volume` → `Stop` | pass=32 fail=0 |
-| `_181_MediaKit_StreamLab` | RTSP / RTMP push and pull self-test | pick `Protocol` and `Mode` → pick a bundled `File` → set `Port`/`URL` → `Start` / `Stop` | pass=4 fail=0 |
+Any single lab can also be built with `lazbuild`, for example:
 
-On 2026-12-20 the repository was rebuilt with FPC 3.2.2 Win64 / Release before and after the
-namespace rename: both builds succeeded 3/3 and the `-smoke` numbers above were re-measured. Media
-fixtures (`*_h264.h264`, `*_h265.h265`, `*_mp3.mp3`, test movies) are generated next to the exe by
-the demos and library API and are not committed.
+```powershell
+lazbuild demo\_187_MediaKit_AudioCodecMatrixLab\_187_MediaKit_AudioCodecMatrixLab.lpi
+```
+
+All 12 apps are Lazarus/FPC projects that only depend on `src`, `dep` and `demo/_common`. Every
+screen uses at least 12 pt body text and prints its PURPOSE and CLICK PATH at the top. Each demo
+supports an unattended `-smoke` self-test, writes `*_run.log` and `*_screen.png` next to its
+executable.
+
+### 4.1 Core labs (3 demos, external fixtures required)
+
+- **`_179_MediaKit_EncodeLab`**: muxes H.264/H.265 + MP3 elementary streams into playable MP4 / MKV files and probes them. Click path: pick inputs next to the exe → `Encode MP4 (H.264 + MP3)` / `Encode MKV (H.265 + MP3)` / `Encode Both` → `Probe Outputs`. `-smoke`: pass=4 fail=0. Expected inputs `*_h264.h264`, `*_h265.h265`, `*_mp3.mp3` next to the exe; not committed.
+- **`_180_MediaKit_MoviePlayer`**: pure-Pascal MP4/MKV playback covering H.264/H.265 and the four audio codecs MP3/AAC/FLAC/Opus, MiniAudio output and audio-master A/V sync. Click path: choose a movie in `Movie` → `Open` → `Play` → drag `Seek` / `Volume` → `Stop`. `-smoke`: pass=32 fail=0. Test movies sit next to the exe; not committed.
+- **`_181_MediaKit_StreamLab`**: pure-Pascal RTSP / RTMP push and pull self-test. Click path: pick `Protocol` and `Mode` → pick a bundled `File` → set `Port` (or `URL`) → `Start`; `Stop` ends a held Serve. `-smoke`: pass=4 fail=0. Creates its four startup clips next to the exe on start.
+
+### 4.2 Container and stream labs (9 demos, fully self-contained)
+
+These nine apps share a window shell (`MediaKitDemoBase.pas`) and a synthetic media generator
+(`MediaKitDemoMedia.pas`) under `demo/_common/`. At runtime they encode the required clips from a
+sine tone and a moving colour pattern, so a fresh clone builds and runs them without any external
+assets.
+
+- **`_182_MediaKit_FormatAtlas`**: browses all 11 FormatCenter profiles and checks extension/MIME lookup, 8 magic-header detections and the codec capability matrix. Click path: `Run All Checks` (or `Detect Magic Headers`). `-smoke`: pass=9 fail=0.
+- **`_183_MediaKit_NalToolkitLab`**: verifies MediaKit.Stream Base64/Hex round trips, 4-byte length-prefixed NAL pack/split, H.264/H.265 NAL classification and parameter-set extraction. Click path: `Run All Checks` (or `Base64 / Hex Only`). `-smoke`: pass=21 fail=0.
+- **`_184_MediaKit_ContainerAnatomyLab`**: encodes an H.264 + MP3 MP4 in-process, then uses `TContainerReader` to print track metadata, sample counts, keyframe flags and re-read the first sample payload. Click path: `Run All Checks`. `-smoke`: pass=15 fail=0.
+- **`_185_MediaKit_DemuxRoundtripLab`**: demuxes a synthetic MP4 to raw H.264/MP3, checks Annex-B start codes and SPS/PPS, then remuxes into MKV and reopens it. Click path: `Run All Checks`. `-smoke`: pass=14 fail=0.
+- **`_186_MediaKit_StreamPipelineLab`**: pumps an MKV (H.265 + AAC) sample by sample through `TContainerFileSource → TStreamSample → TContainerStreamSink` into an MP4, verifying sample counts and rewind. Click path: `Run All Checks`. `-smoke`: pass=19 fail=0.
+- **`_187_MediaKit_AudioCodecMatrixLab`**: encodes the same synthetic tone as MP3 (MP4), AAC (MKV), FLAC (native `.flac`) and Opus (MKV), then probes and re-reads every output. Click path: `Run All Checks`. `-smoke`: pass=20 fail=0.
+- **`_188_MediaKit_RawMuxLab`**: demuxes first, then rebuilds MP4 and MKV with `ContainerMuxRawFilesEx` (explicit `ckMP3`) and `ContainerMuxRawFiles` (auto-detect). Click path: `Run All Checks`. `-smoke`: pass=15 fail=0.
+- **`_189_MediaKit_BitstreamStatsLab`**: encodes an H.264 + AAC MP4, splits every frame into NALs and reports min/max/average frame sizes, IDR/slice counts and the NAL-length field in avcC. Click path: `Run All Checks`. `-smoke`: pass=13 fail=0.
+- **`_190_MediaKit_QualityLadderLab`**: encodes one 128x96 H.264 + MP3 clip at QParam 22 / 30 / 38 and compares file sizes, checking that higher QP is smaller. Click path: `Run All Checks`. `-smoke`: pass=9 fail=0.
+
+See [`demo/README.md`](demo/README.md) for build details, folder map and per-demo screenshots.
+
+### 4.3 Verification summary (2026-12-20, FPC 3.2.2 Win64 / Release)
+
+- All 12 labs compile: 12/12 successful.
+- All `-smoke` runs pass: the 3 core labs report 4/0, 32/0 and 4/0; the 9 self-contained labs report 135 passed and 0 failed in total.
+- The 9 new self-contained labs were run from an empty local folder: each generated its own media, log and window screenshot without any asset outside the repository.
+- Fixed `MediaKit.FormatCenter` extension-lookup priority: `.mp4` now resolves to the canonical `mffMP4` profile instead of being claimed by the `mffM4A` alias; `.m4a` still resolves to `mffM4A`.
 
 ## 5. Status, verification and known limits
 
@@ -126,25 +148,20 @@ the demos and library API and are not committed.
 
 - CodeBuilder export: `rules used 11, files selected 467, files copied 192, files excluded 3,
   files patched 274, directives bad 0, errors 0, RESULT: SUCCESS`;
-- PRP rename `Z.MediaKit.*` → `MediaKit.*`: rebuild 3/3, smoke 4/0, 32/0, 4/0;
-- After the license remediation (clean AES/Int128, attribution headers, GPL licence files) the full
-  build and the three smoke runs passed again;
-- No `Z.MediaKit` / `Z.MediaKit.*` references remain under `src/` or `demo/`.
+- After the PRP rename `Z.MediaKit.*` → `MediaKit.*` the rebuild passed; the suite was then extended to 12 labs and all builds and smoke runs passed;
+- After the licence remediation (clean AES/Int128, attribution headers, GPL licence files) the full build and smoke runs passed again;
+- No `Z.MediaKit` / `Z.MediaKit.*` references remain under `src/` or `demo/`;
+- All 9 self-contained labs pass; `_187` covers the four audio codec paths across MP4/MKV/native FLAC, while `_182` covers every FormatCenter profile and detection rule.
 
 **Limits and not covered**
 
-- Delphi was not recompiled in this round (`.lpi` files are FPC/Lazarus projects; Delphi projects
-  follow the `emitpaths=off` convention and can be created by the user);
-- `dep/` carries the 18 of 36 MiniAudio units needed by the closure (player subset); the full stack
-  lives in the MiniAudioPortPascal repository;
-- The player pre-decodes the video track into a frame list before clock-paced presentation, aimed at
-  ordinary local movies and demo fixtures;
-- RTSP/RTMP are client implementations (pull + push); there is no server/listener mode (the Serve
-  button in the demo is a self-test stub);
-- Containers cover MP4 / MKV / FLAC (no TS/WebM/MOV); H.265 encoding is an intra-IRAP subset and
-  does not aim for x265 parity;
-- Only Windows x64 was actually compiled; Linux/macOS MiniAudio backends ship in `dep/` but are not
-  exercised by CI.
+- Delphi was not recompiled in this round (`.lpi` files are FPC/Lazarus projects; Delphi projects follow the `emitpaths=off` convention and can be created by the user);
+- `dep/` carries the 18 of 36 MiniAudio units needed by the closure (player subset); the full stack lives in the MiniAudioPortPascal repository;
+- The player pre-decodes the video track into a frame list before clock-paced presentation, aimed at ordinary local movies and demo fixtures;
+- RTSP/RTMP are client implementations (pull + push); there is no server/listener mode (the Serve button in the demo is a self-test stub);
+- Containers cover MP4 / MKV / FLAC (no TS/WebM/MOV); H.265 encoding is an intra-IRAP subset and does not aim for x265 parity;
+- Only Windows x64 was actually compiled; Linux/macOS MiniAudio backends ship in `dep/` but are not exercised by CI;
+- The 3 core labs still read fixtures next to the exe by design; use the 9 self-contained labs for zero-asset demos.
 
 ## Related projects: the Z audio/video technology family
 
@@ -199,12 +216,58 @@ The Z audio/video family consists of **audio/video application frameworks**, **b
 - [x] No third-party code beyond the components listed under `dep/`; absolute machine paths kept in
       `source-data/` are audit metadata only and contain no credentials.
 
-## 7. Screenshots
+## 7. Screenshots: all 12 labs, captured live
 
-| EncodeLab | MoviePlayer | StreamLab |
-|---|---|---|
-| ![EncodeLab](demo/screenshots/_179_MediaKit_EncodeLab.jpg) | ![MoviePlayer](demo/screenshots/_180_MediaKit_MoviePlayer.jpg) | ![StreamLab](demo/screenshots/_181_MediaKit_StreamLab.jpg) |
-| `_179_MediaKit_EncodeLab`: MP4/MKV mux + probe (4/0) | `_180_MediaKit_MoviePlayer`: native player (32/0) | `_181_MediaKit_StreamLab`: RTSP/RTMP push-pull (4/0) |
+Every screenshot below was produced by the matching demo's `-smoke` run. Originals are PNG; q50 JPEG
+versions are stored in the repository.
+
+### `_179_MediaKit_EncodeLab`: MP4/MKV mux + probe (pass=4 fail=0)
+
+![EncodeLab](demo/screenshots/_179_MediaKit_EncodeLab.jpg)
+
+### `_180_MediaKit_MoviePlayer`: native A/V-synchronised player (pass=32 fail=0)
+
+![MoviePlayer](demo/screenshots/_180_MediaKit_MoviePlayer.jpg)
+
+### `_181_MediaKit_StreamLab`: RTSP/RTMP push-pull (pass=4 fail=0)
+
+![StreamLab](demo/screenshots/_181_MediaKit_StreamLab.jpg)
+
+### `_182_MediaKit_FormatAtlas`: format centre and magic detection (pass=9 fail=0)
+
+![FormatAtlas](demo/screenshots/_182_MediaKit_FormatAtlas.jpg)
+
+### `_183_MediaKit_NalToolkitLab`: NAL and byte helpers (pass=21 fail=0)
+
+![NalToolkitLab](demo/screenshots/_183_MediaKit_NalToolkitLab.jpg)
+
+### `_184_MediaKit_ContainerAnatomyLab`: tracks and samples anatomy (pass=15 fail=0)
+
+![ContainerAnatomyLab](demo/screenshots/_184_MediaKit_ContainerAnatomyLab.jpg)
+
+### `_185_MediaKit_DemuxRoundtripLab`: demux and remux round trip (pass=14 fail=0)
+
+![DemuxRoundtripLab](demo/screenshots/_185_MediaKit_DemuxRoundtripLab.jpg)
+
+### `_186_MediaKit_StreamPipelineLab`: source-to-sink stream pump (pass=19 fail=0)
+
+![StreamPipelineLab](demo/screenshots/_186_MediaKit_StreamPipelineLab.jpg)
+
+### `_187_MediaKit_AudioCodecMatrixLab`: four-codec audio matrix (pass=20 fail=0)
+
+![AudioCodecMatrixLab](demo/screenshots/_187_MediaKit_AudioCodecMatrixLab.jpg)
+
+### `_188_MediaKit_RawMuxLab`: two raw-mux entry points (pass=15 fail=0)
+
+![RawMuxLab](demo/screenshots/_188_MediaKit_RawMuxLab.jpg)
+
+### `_189_MediaKit_BitstreamStatsLab`: bitstream and NAL statistics (pass=13 fail=0)
+
+![BitstreamStatsLab](demo/screenshots/_189_MediaKit_BitstreamStatsLab.jpg)
+
+### `_190_MediaKit_QualityLadderLab`: QParam quality ladder (pass=9 fail=0)
+
+![QualityLadderLab](demo/screenshots/_190_MediaKit_QualityLadderLab.jpg)
 
 ## 8. Author and links
 
