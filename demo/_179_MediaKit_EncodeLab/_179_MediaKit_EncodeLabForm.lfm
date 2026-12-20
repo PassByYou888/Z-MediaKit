@@ -1,0 +1,147 @@
+object EncodeLabForm: T_179_MediaKit_EncodeLabForm
+  Left = 80
+  Top = 60
+  Caption = 'MediaKit Encode Lab  (Z.MediaKit.Container: MP4 / MKV muxer)'
+  ClientHeight = 680
+  ClientWidth = 1000
+  Constraints.MinHeight = 540
+  Constraints.MinWidth = 780
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -16
+  Font.Name = 'Segoe UI'
+  Font.Style = []
+  Position = poScreenCenter
+  OnClose = FormClose
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  object HeaderPanel: TPanel
+    Left = 0
+    Top = 0
+    Width = 1000
+    Height = 78
+    Align = alTop
+    BevelOuter = bvNone
+    Color = 5585451
+    ParentColor = False
+    TabOrder = 0
+    object TitleLabel: TLabel
+      Left = 18
+      Top = 8
+      Width = 640
+      Height = 36
+      Caption = 'MediaKit Encode Lab'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWhite
+      Font.Height = -26
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+    object SubTitleLabel: TLabel
+      Left = 20
+      Top = 46
+      Width = 940
+      Height = 24
+      Anchors = [akLeft, akTop, akRight]
+      AutoSize = False
+      Caption = 'Mux native H.264/H.265 + MP3 streams into playable MP4 and Matroska (MKV) files.'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWhite
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+    end
+  end
+  object ControlPanel: TPanel
+    Left = 0
+    Top = 78
+    Width = 1000
+    Height = 68
+    Align = alTop
+    BevelOuter = bvNone
+    Color = 16448250
+    ParentColor = False
+    TabOrder = 1
+    object btnEncodeMp4: TButton
+      Left = 8
+      Top = 10
+      Width = 250
+      Height = 48
+      AlignWithMargins = True
+      Anchors = [akLeft, akTop]
+      Caption = 'Encode MP4 (H.264 + MP3)'
+      TabOrder = 0
+      OnClick = btnEncodeMp4Click
+    end
+    object btnEncodeMkv: TButton
+      Left = 266
+      Top = 10
+      Width = 250
+      Height = 48
+      AlignWithMargins = True
+      Anchors = [akLeft, akTop]
+      Caption = 'Encode MKV (H.265 + MP3)'
+      TabOrder = 1
+      OnClick = btnEncodeMkvClick
+    end
+    object btnEncodeAll: TButton
+      Left = 524
+      Top = 10
+      Width = 180
+      Height = 48
+      Anchors = [akLeft, akTop]
+      Caption = 'Encode Both'
+      TabOrder = 2
+      OnClick = btnEncodeAllClick
+    end
+    object btnProbe: TButton
+      Left = 712
+      Top = 10
+      Width = 190
+      Height = 48
+      Anchors = [akLeft, akTop]
+      Caption = 'Probe Outputs'
+      TabOrder = 3
+      OnClick = btnProbeClick
+    end
+  end
+  object StatusPanel: TPanel
+    Left = 0
+    Top = 646
+    Width = 1000
+    Height = 34
+    Align = alBottom
+    BevelOuter = bvLowered
+    TabOrder = 2
+    object lblStatus: TLabel
+      Left = 10
+      Top = 4
+      Width = 980
+      Height = 24
+      Align = alClient
+      AutoSize = False
+      Caption = 'Ready. Inputs and outputs live in the executable folder.'
+      Layout = tlCenter
+      BorderSpacing.Left = 8
+    end
+  end
+  object MemoLog: TMemo
+    Left = 0
+    Top = 146
+    Width = 1000
+    Height = 500
+    Align = alClient
+    Color = clWhite
+    Font.Charset = DEFAULT_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -16
+    Font.Name = 'Consolas'
+    Font.Style = []
+    ParentFont = False
+    ReadOnly = True
+    ScrollBars = ssAutoBoth
+    TabOrder = 3
+    WordWrap = False
+  end
+end
