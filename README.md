@@ -3,11 +3,12 @@
 **Z-MediaKit 是一套纯 Pascal（Delphi / Free Pascal 双兼容）的音视频媒体容器、播放与流媒体库**：
 原生完成 MP4 / MKV / FLAC 的封装与解封装，直接调度仓库内置的 H.264/H.265 视频编解码与
 MP3/AAC/FLAC/Opus 音频编解码，支持 RTSP/RTMP 推流与拉流，并提供一个以音频为主时钟的
-A/V 同步原生播放器。既不用 FFmpeg，也不包任何 C DLL。
+A/V 同步原生播放器。核心容器、播放与流媒体链路不依赖 FFmpeg；仓库另外提供可选的
+FFmpeg 9.0.2 Pascal 绑定适配层和 LCL OpenGL / Delphi FMX 渲染接口。
 
-- `src/` 是 MediaKit 本体，包含 14 个 `MediaKit.*` 单元（约 2.4 万行）
-- `dep/` 是 Z 系依赖闭包（444 个文件），编译所需的第三方与同系源码全部随仓库提供
-- `demo/` 是 12 台可编译运行的 Lazarus 实验台，其中 9 台完全自包含、无需外部素材
+- `src/` 是 MediaKit 本体，包含 15 个 `MediaKit.*` 单元（含可选的 `MediaKit.FFmpeg` 适配层）
+- `dep/` 是 Z 系依赖闭包，编译所需的第三方与同系源码（含 FFmpeg 9.0.2 绑定、LCL OpenGL 与 FMX 绘制接口）全部随仓库提供
+- `demo/` 是 13 台可编译运行的 Lazarus 实验台，其中 9 台完全自包含、无需外部素材，另有 1 台 OpenGL 渲染→FFmpeg 编码实验台
 - `source-data/` 保存 CodeBuilder 与 PRP 原始配置，供审计复现
 - 许可：**GPL-3.0-or-later**（第三方组件归属见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)）
 - 英文文档：[`README_en.md`](README_en.md) · 面向 AI 的摘要：[`llms.txt`](llms.txt)
@@ -20,16 +21,18 @@ A/V 同步原生播放器。既不用 FFmpeg，也不包任何 C DLL。
 - **原生播放器**：播放 MP4/MKV，视频帧解码为 `TMRaster`，音频经 MiniAudio 输出，支持音频主时钟同步、Seek、暂停与音量控制。主要单元：`MediaKit.Player`。
 - **流式传输**：提供帧源与帧汇抽象、Base64/Hex/NAL 打包工具，以及 RTSP 客户端（OPTIONS/DESCRIBE/SETUP/PLAY/PAUSE/TEARDOWN、RTP 解包、TCP Interleaved）和 RTMP 客户端（handshake、chunk、AMF、publish/play）。主要单元：`MediaKit.Stream`、`MediaKit.RTSP`、`MediaKit.RTMP`、`MediaKit.Net`。
 - **格式中心**：把扩展名、MIME、名称和文件头特征统一映射到 `TMediaFileFormat`，并提供编解码支持查询。主要单元：`MediaKit.FormatCenter`。
+- **FFmpeg 9.0.2 可选适配**：`MediaKit.FFmpeg` 提供 `TMediaKitFFmpegEncoder`（`TMRaster` 帧 → FFmpeg H.264 → MediaKit MP4 封装）、`TMediaKitFFmpegDecoder`（MP4 → `TMRaster` 帧）以及 `MediaKitFFmpegLoad` 动态库加载与诊断。FFmpeg 二进制不随仓库提交，可到 [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases) 获取各平台预编译包。主要单元：`MediaKit.FFmpeg`。
+- **渲染接口**：`dep/` 收纳 Lazarus/LCL OpenGL 呈现接口（`Z.DrawEngine.LCL.OpenGL`、`ZDrawEngineLCLOpenGL`）与 Delphi FMX 绘制接口（`Z.DrawEngine.FMX`、`SlowFMX`、`ControlBoxForFMX`、`FMXCharacterMapBuilder`），用于把自绘画面、纹理或控件截图接入编码输出链路。
 
-编解码能力本身来自同作者的独立库，仓库内以 `dep/`（`Z.MP3.*`、`Z.AAC.*`、`Z.FLAC.*`、`Z.Opus.*`、
+原生编解码能力来自同作者的独立库，仓库内以 `dep/`（`Z.MP3.*`、`Z.AAC.*`、`Z.FLAC.*`、`Z.Opus.*`、
 `Z.h264.*`、`Z.h265.*`、`Z.MiniAudio.*`）形式提供并在 `MediaKit.Container.Codec` 中统一封装。
-**FFmpeg 是独立的外部库**，不在本仓库内，仅作互操作对照对象（例如用 ffprobe 核对产物）。
+FFmpeg 9.0.2 作为**可选外部运行时**接入：`Z.FFMPEG.*` 动态绑定源码在 `dep/` 中，运行时从 `prebuilt/<平台>` 目录加载 7 个共享库，不会静态链接或把 DLL 打进本库。
 
 ## 2. 仓库结构
 
-- `src/`：MediaKit 本体，14 个 `MediaKit.*` 单元，约 2.4 万行。其中 `MediaKit.Container*.pas` 负责容器读写、类型、编解码与编码辅助；`MediaKit.FormatCenter.pas` 是格式中心；`MediaKit.Net.pas` 提供原生 Socket 与轮询基础；`MediaKit.Stream.pas` 提供帧源帧汇与流工具；`MediaKit.RTSP.pas` 与 `MediaKit.RTMP.pas` 是两种协议客户端；`MediaKit.Player.pas` 是原生 A/V 同步播放器。
-- `dep/`：Z 系依赖闭包，444 个文件，保留 `Z.*` 原名。这里包含 Z 基础库（`Z.Core`、`Z.MemoryStream`、`Z.Json` 等）、光栅库（`Z.MemoryRaster`、`Z.Agg.*`、`Z.JLS.*` 等）、音频编解码（`Z.MP3.*`、`Z.AAC.*`、`Z.FLAC.*`、`Z.Opus.*`）与 `Z.MiniAudio.*`，以及视频编解码（`Z.h264.*`、`Z.h265.*` 及 Win64 SIMD `.obj`）。逐项说明见 [`dep/README.md`](dep/README.md)。
-- `demo/`：12 台 Lazarus/FPC 实验台、统一构建脚本 `pmmake.pms`、共享界面与素材工具 `_common/`，以及 12 张 `screenshots/` 截图目录。
+- `src/`：MediaKit 本体，15 个 `MediaKit.*` 单元。其中 `MediaKit.Container*.pas` 负责容器读写、类型、编解码与编码辅助；`MediaKit.FormatCenter.pas` 是格式中心；`MediaKit.Net.pas` 提供原生 Socket 与轮询基础；`MediaKit.Stream.pas` 提供帧源帧汇与流工具；`MediaKit.RTSP.pas` 与 `MediaKit.RTMP.pas` 是两种协议客户端；`MediaKit.Player.pas` 是原生 A/V 同步播放器；`MediaKit.FFmpeg.pas` 是 FFmpeg 9.0.2 编解码适配层。
+- `dep/`：Z 系依赖闭包，保留 `Z.*` 原名。这里包含 Z 基础库（`Z.Core`、`Z.MemoryStream`、`Z.Json` 等）、光栅库（`Z.MemoryRaster`、`Z.Agg.*`、`Z.JLS.*` 等）、音频编解码（`Z.MP3.*`、`Z.AAC.*`、`Z.FLAC.*`、`Z.Opus.*`）与 `Z.MiniAudio.*`、视频编解码（`Z.h264.*`、`Z.h265.*` 及 Win64 SIMD `.obj`）、FFmpeg 9.0.2 动态绑定（`Z.FFMPEG.*.pas` / `.inc`），以及 LCL OpenGL 与 Delphi FMX 绘制接口。逐项说明见 [`dep/README.md`](dep/README.md)。
+- `demo/`：13 台 Lazarus/FPC 实验台、统一构建脚本 `pmmake.pms`、共享界面与素材工具 `_common/`，以及 13 张 `screenshots/` 截图目录。
 - `source-data/`：CodeBuilder 配置与 PRP 改名数据，供审计复现。
 - `LICENSES/`：第三方许可全文；`THIRD_PARTY_NOTICES.md` 是逐文件第三方归属与许可说明；`LICENSE` 为 GPL-3.0-or-later。
 - 根目录文档：`README.md`、`README_en.md`、`llms.txt`。
@@ -96,7 +99,7 @@ end;
   帧源与帧汇使用 `MediaKit.Stream` 的 `TContainerFileSource` / `TContainerStreamSink`。
   完整可运行范式见 `demo/_181_MediaKit_StreamLab`。
 
-## 4. 构建与十二台演示
+## 4. 构建与十三台演示
 
 ```powershell
 pmmake demo\pmmake.pms --dry-run
@@ -109,7 +112,7 @@ pmmake demo\pmmake.pms --build --mode=Release
 lazbuild demo\_187_MediaKit_AudioCodecMatrixLab\_187_MediaKit_AudioCodecMatrixLab.lpi
 ```
 
-12 台实验台均为 Lazarus/FPC 工程，只依赖 `src`、`dep` 与 `demo/_common`，全部界面正文不小于 12pt，
+13 台实验台均为 Lazarus/FPC 工程（`_191` 额外使用 `LazOpenGLContext` 包），只依赖 `src`、`dep` 与 `demo/_common`，全部界面正文不小于 12pt，
 并在窗口顶部写明用途（PURPOSE）和点击路径（CLICK PATH）。每台都支持无人工点击的 `-smoke` 自测，
 运行日志写到 exe 同目录的 `*_run.log`，窗口截图写到 `*_screen.png`。
 
@@ -135,14 +138,20 @@ lazbuild demo\_187_MediaKit_AudioCodecMatrixLab\_187_MediaKit_AudioCodecMatrixLa
 - **`_189_MediaKit_BitstreamStatsLab`**：编码 H.264 + AAC 的 MP4 后逐帧拆 NAL，统计帧大小最小/最大/平均、IDR/slice 数量及 avcC 中的 NAL 长度字段。点击路径：`Run All Checks`。`-smoke`：pass=13 fail=0。
 - **`_190_MediaKit_QualityLadderLab`**：同一段 128x96 H.264 + MP3 分别以 QParam 22 / 30 / 38 编码，比较文件体积并验证高 QP 产物更小。点击路径：`Run All Checks`。`-smoke`：pass=9 fail=0。
 
+### 4.3 OpenGL 渲染与 FFmpeg 9.0.2 实验台（1 台）
+
+- **`_191_MediaKit_OpenGLRenderLab`**：验证“渲染→编码→封装→解码”完整链路：程序生成渐变+移动光条场景，经 `TDrawEngine_OpenGL` 在 LCL OpenGL 控件中呈现，`CaptureToRaster` 抓取 GL 帧缓冲，交给 `TMediaKitFFmpegEncoder` 用 FFmpeg 9.0.2 `libx264` 编码 15 帧，再由 MediaKit 封装成 MP4，由 `TContainerReader` 探针并用 `TMediaKitFFmpegDecoder` 解码回 15 帧 `TMRaster`。窗口右侧是实时 OpenGL 预览；运行时在 exe 同目录输出 `*_gl_ffmpeg.mp4`、`*_gl_frame0.png`。点击路径：`Run All Checks`（或 `-smoke`）。`-smoke`：pass=17 fail=0（需 FFmpeg 9.0.2 动态库；查找顺序见 `MediaKit.FFmpeg.pas`，可设 `MEDIAKIT_FFMPEG_DIR` 或把 `prebuilt/win64` 放到 exe 同级/上级的 `ffmpeg` 目录）。
+
 更多构建、目录和逐台截图说明见 [`demo/README.md`](demo/README.md)。
 
-### 4.3 本轮验证结果（2026-12-20，FPC 3.2.2 Win64 / Release）
+### 4.4 本轮验证结果（2026-12-20，FPC 3.2.2 Win64 / Release）
 
-- 12 台实验台全部编译成功（12/12）。
-- `-smoke` 全部通过：3 台核心台为 4/0、32/0、4/0；9 台自包含台合计 135 项通过、0 失败。
+- 13 台实验台全部编译成功（13/13）。
+- `-smoke` 全部通过：3 台核心台为 4/0、32/0、4/0；9 台自包含台合计 135 项通过、0 失败；`_191_MediaKit_OpenGLRenderLab` 为 17/0（FFmpeg 版本 `9.0.2-full_build-www.gyan.dev`，GL 抓帧 15 帧，MediaKit 探针读到 1 条 H.264 轨道、15 个样本，FFmpeg 解码回 15 帧）。
 - 新增的 9 台自包含实验台在本地临时目录从零运行，自动生成媒体、输出日志与窗口截图，不依赖仓库外素材。
 - 修复 `MediaKit.FormatCenter` 的扩展名查找优先级：现在 `.mp4` 先命中规范扩展名 `mffMP4`，不会再被 `mffM4A` 的别名抢先匹配；`.m4a` 仍返回 `mffM4A`。
+- `MediaKit.FFmpeg` 适配层通过独立的真实 DLL 烟测：`libx264` 编码 160x120@15fps 的 15 帧并封装 MP4，再由 FFmpeg 解码回 15 帧。
+- LCL OpenGL 与 Delphi FMX 绘制接口源码已纳入 `dep/`；FMX 四个接口单元在 Delphi 13 Win64（`dcc64`）下配合官方 Z 核心树编译通过（436,005 行，0 错误）。
 
 ## 5. 状态、验证与已知边界
 
@@ -150,15 +159,16 @@ lazbuild demo\_187_MediaKit_AudioCodecMatrixLab\_187_MediaKit_AudioCodecMatrixLa
 
 - CodeBuilder 导出：`rules used 11, files selected 467, files copied 192, files excluded 3,
   files patched 274, directives bad 0, errors 0, RESULT: SUCCESS`；
-- PRP 改名 `Z.MediaKit.*` → `MediaKit.*` 后重建通过，随后扩展为 12 台实验台并完成全量构建与烟测；
+- PRP 改名 `Z.MediaKit.*` → `MediaKit.*` 后重建通过，随后扩展为 13 台实验台并完成全量构建与烟测；
 - 许可合规改造（AES/Int128 替换、许可头、GPL 许可文件）后再次全量构建与烟测通过；
 - 仓库内 `src/`、`demo/` 已无 `Z.MediaKit` / `Z.MediaKit.*` 旧命名引用；
-- 逐帧自包含的 9 台新实验台全部通过，其中 `_187` 覆盖 MP4/MKV/原生 FLAC 的四种音频编解码路径，`_182` 覆盖 FormatCenter 的全部配置与探测规则。
+- 逐帧自包含的 9 台新实验台全部通过，其中 `_187` 覆盖 MP4/MKV/原生 FLAC 的四种音频编解码路径，`_182` 覆盖 FormatCenter 的全部配置与探测规则；
+- FFmpeg 9.0.2 动态绑定（`Z.FFMPEG.*`）与适配层 `MediaKit.FFmpeg` 已接入并实测通过；`_191` 完成 OpenGL 渲染→抓帧→FFmpeg 编码→MediaKit MP4 封装→FFmpeg 解码的完整闭环（17/0）；FMX 四个绘制接口单元在 Delphi 13 下编译通过。
 
 **边界与未覆盖**
 
-- 本轮未在 Delphi 编译器下重新编译（`.lpi` 为 FPC/Lazarus 工程；Delphi 工程按 `pmmake.pms`
-  约定为 `emitpaths=off` 仅保留标准设置，可由用户自建）；
+- `.lpi` 实验台为 FPC/Lazarus 工程，未在 Delphi 下重建；FMX 四个绘制接口单元已在 Delphi 13 Win64（`dcc64`）配合官方 Z 核心源码树编译通过，但 `dep/` 同时包含面向 FPC 的洁净实现（如 `Z.AES`），Delphi FMX 工程需把官方 Z 核心与此接口一起加入搜索路径；
+- `MediaKit.FFmpeg` 与 `_191_MediaKit_OpenGLRenderLab` 目前只在 FPC 3.2.2 Win64 + FFmpeg 9.0.2 win64 full build 上实测；OpenGL 预览在本机为软件光栅（GDI Generic），不承诺 GPU 加速性能；其他平台预编译包仅完成结构验证；
 - `dep/` 只包含编译闭包用到的 MiniAudio 18/36 个单元（播放器所需子集），完整 MiniAudio 栈见
   `MiniAudioPortPascal` 仓库；
 - 播放器采用“先解码视频轨道到帧序列再按时钟播放”的模型，只面向常规分辨率的本地影片与自测素材；
@@ -184,6 +194,7 @@ Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库
   - **[Z-Flac](https://github.com/PassByYou888/Z-Flac)** —— 独立的纯 Pascal 原生 FLAC 编解码库。
   - **[Z-Opus](https://github.com/PassByYou888/Z-Opus)** —— 独立的纯 Pascal Opus（CELT-only）与 Ogg Opus 编解码库。
 - **构建工具**：**[Z-PasMake / pmmake](https://github.com/PassByYou888/Z-PasMake)** —— 上述仓库的演示工程统一由 pmmake 生成与构建。
+- **可选外部运行时**：**[FFMPEG-9.0.2-ForPascal](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal)** —— FFmpeg 9.0.2 的 Pascal 动态绑定、文档与十平台预编译共享库（Releases 下载）。Z-MediaKit 在 `dep/` 中随附该绑定，并通过 `MediaKit.FFmpeg` 接入渲染输出链路；不改变核心纯 Pascal 栈的独立性。
 
 **本仓库在体系中的位置**：本仓库（Z-MediaKit）是音视频方向的**应用框架**，把**基础视频支持库** [Z-H264](https://github.com/PassByYou888/Z-H264)（`Z.h264.*`）、[Z-H265](https://github.com/PassByYou888/Z-H265)（`Z.h265.*`）与**基础音频支持库** [Z-MP3](https://github.com/PassByYou888/Z-MP3)（`Z.MP3.*`）、[Z-AAC](https://github.com/PassByYou888/Z-AAC)（`Z.AAC.*`）、[Z-Flac](https://github.com/PassByYou888/Z-Flac)（`Z.FLAC.*`）、[Z-Opus](https://github.com/PassByYou888/Z-Opus)（`Z.Opus.*`）连同 MiniAudio 播放子集（完整的音频应用框架见 [MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)）集结在 `dep/` 中，再叠加自己的 MP4 / MKV / FLAC 容器、原生播放器与 RTSP / RTMP 推拉流，形成完整的纯 Pascal 音视频体系。上游各库仍是可独立使用的仓库，本仓库不改变它们的独立性。
 
@@ -212,12 +223,12 @@ Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库
 
 **外部依赖**
 
-- [x] 本仓库不包含 FFmpeg 源码或二进制，不包含任何 x265 源码；对 FFmpeg/x265 的名称引用
-      仅用于格式兼容与测试对比；
+- [x] 本仓库不包含 FFmpeg 二进制或原生源码，也不包含任何 x265 源码；`dep/Z.FFMPEG.*` 是按 FFmpeg 9.0.2 公共 C ABI 整理的 Pascal 动态绑定（LGPL-2.1-or-later），运行期共享库由用户从
+      [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases) 另行获取；FFmpeg 预编译二进制为 GPL v3，不随本仓库分发；
 - [x] 除 `dep/` 所列组件外无其他第三方代码；`source-data/` 中保留的机器绝对路径仅为审计信息，
       不含可达凭证或私有服务信息。
 
-## 7. 截图：12 台实验台全部实拍
+## 7. 截图：13 台实验台全部实拍
 
 所有截图均由对应实验台的 `-smoke` 运行真实生成，原图为 PNG，仓库内提供 q50 JPEG 版本。
 
@@ -268,6 +279,10 @@ Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库
 ### `_190_MediaKit_QualityLadderLab`：QParam 质量阶梯（pass=9 fail=0）
 
 ![QualityLadderLab](demo/screenshots/_190_MediaKit_QualityLadderLab.jpg)
+
+### `_191_MediaKit_OpenGLRenderLab`：OpenGL 渲染→FFmpeg 编码→MediaKit MP4（pass=17 fail=0）
+
+![OpenGLRenderLab](demo/screenshots/_191_MediaKit_OpenGLRenderLab.jpg)
 
 ## 8. 作者与相关链接
 
