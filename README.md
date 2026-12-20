@@ -5,50 +5,34 @@
 MP3/AAC/FLAC/Opus 音频编解码，支持 RTSP/RTMP 推流与拉流，并提供一个以音频为主时钟的
 A/V 同步原生播放器。既不用 FFmpeg，也不包任何 C DLL。
 
-- 仓库结构：**`src/`（MediaKit 本体，`MediaKit.*` 14 单元 / 23,859 行）+ `dep/`（Z 系依赖闭包，444 文件）**
-  + `demo/`（三台可编译运行的 Lazarus 实验台）+ `source-data/`（CodeBuilder / PRP 原始配置）
+- `src/` 是 MediaKit 本体，包含 14 个 `MediaKit.*` 单元（约 2.4 万行）
+- `dep/` 是 Z 系依赖闭包（444 个文件），编译所需的第三方与同系源码全部随仓库提供
+- `demo/` 是 12 台可编译运行的 Lazarus 实验台，其中 9 台完全自包含、无需外部素材
+- `source-data/` 保存 CodeBuilder 与 PRP 原始配置，供审计复现
 - 许可：**GPL-3.0-or-later**（第三方组件归属见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)）
 - 英文文档：[`README_en.md`](README_en.md) · 面向 AI 的摘要：[`llms.txt`](llms.txt)
 
 ## 1. 这个库做什么
 
-| 能力 | 说明 | 主要单元 |
-|---|---|---|
-| 容器封装 | MP4 / MKV 写入，FLAC 文件写出；音视频轨道参数、sample 写入、codec private 维护 | `MediaKit.Container`、`MediaKit.Container.Base`、`MediaKit.Container.MP4`、`MediaKit.Container.MKV`、`MediaKit.Container.FLAC` |
-| 容器解封装 | MP4 / MKV / FLAC 读取、格式识别、轨道与采样索引、探针描述 | `MediaKit.Container`、`MediaKit.Container.Types` |
-| 编解码调度 | H.264 / H.265、MP3 / AAC / FLAC / Opus 的 Annex-B 拆分、SPS/PPS/VPS 解析、AVCC/HEVCC/ADTS/OpusHead 构造、采样↔码流转换 | `MediaKit.Container.Codec`、`MediaKit.Container.Encode` |
-| 原生播放器 | MP4/MKV 播放，视频帧解码到 `TMRaster`，音频经 MiniAudio 输出，音频主时钟同步、Seek/暂停/音量 | `MediaKit.Player` |
-| 流式传输 | 帧源/帧汇抽象，Base64/Hex/NAL 打包工具，RTSP 客户端（OPTIONS/DESCRIBE/SETUP/PLAY/PAUSE/TEARDOWN、RTP 解包、TCP Interleaved），RTMP 客户端（handshake、chunk、AMF、publish/play） | `MediaKit.Stream`、`MediaKit.RTSP`、`MediaKit.RTMP`、`MediaKit.Net` |
-| 格式中心 | 扩展名 / MIME / 名称 / 文件头探测到 `TMediaFileFormat` 的统一映射与编解码支持查询 | `MediaKit.FormatCenter` |
+- **容器封装**：写入 MP4 / MKV 以及原生 FLAC 文件，管理音视频轨道参数、sample 写入与 codec private 维护。主要单元：`MediaKit.Container`、`MediaKit.Container.Base`、`MediaKit.Container.MP4`、`MediaKit.Container.MKV`、`MediaKit.Container.FLAC`。
+- **容器解封装**：读取 MP4 / MKV / FLAC，识别文件格式，按轨道和采样建立索引并生成探针描述。主要单元：`MediaKit.Container`、`MediaKit.Container.Types`。
+- **编解码调度**：拆分 H.264 / H.265 Annex-B，解析 SPS/PPS/VPS，构造 AVCC/HEVCC/ADTS/OpusHead，在采样与码流之间互相转换；同时提供把光栅帧和 PCM 直接编码进容器的 `TContainerEncoder`。主要单元：`MediaKit.Container.Codec`、`MediaKit.Container.Encode`。
+- **原生播放器**：播放 MP4/MKV，视频帧解码为 `TMRaster`，音频经 MiniAudio 输出，支持音频主时钟同步、Seek、暂停与音量控制。主要单元：`MediaKit.Player`。
+- **流式传输**：提供帧源与帧汇抽象、Base64/Hex/NAL 打包工具，以及 RTSP 客户端（OPTIONS/DESCRIBE/SETUP/PLAY/PAUSE/TEARDOWN、RTP 解包、TCP Interleaved）和 RTMP 客户端（handshake、chunk、AMF、publish/play）。主要单元：`MediaKit.Stream`、`MediaKit.RTSP`、`MediaKit.RTMP`、`MediaKit.Net`。
+- **格式中心**：把扩展名、MIME、名称和文件头特征统一映射到 `TMediaFileFormat`，并提供编解码支持查询。主要单元：`MediaKit.FormatCenter`。
 
 编解码能力本身来自同作者的独立库，仓库内以 `dep/`（`Z.MP3.*`、`Z.AAC.*`、`Z.FLAC.*`、`Z.Opus.*`、
 `Z.h264.*`、`Z.h265.*`、`Z.MiniAudio.*`）形式提供并在 `MediaKit.Container.Codec` 中统一封装。
-**FFmpeg 是独立的外部库**，不在本仓库内，仅作互操作对照对象（例如 ffprobe 核对产物）。
+**FFmpeg 是独立的外部库**，不在本仓库内，仅作互操作对照对象（例如用 ffprobe 核对产物）。
 
 ## 2. 仓库结构
 
-```text
-Z-MediaKit/
-├─ src/                  MediaKit 本体（14 个 MediaKit.* 单元，约 2.4 万行）
-│  ├─ MediaKit.Container*.pas   容器读写 / 类型 / 编解码 / 编码辅助
-│  ├─ MediaKit.FormatCenter.pas 格式中心
-│  ├─ MediaKit.Net.pas          原生 Socket / 轮询基础
-│  ├─ MediaKit.Stream.pas       帧源帧汇与流工具
-│  ├─ MediaKit.RTSP.pas         RTSP 客户端 + RTP 解包
-│  ├─ MediaKit.RTMP.pas         RTMP 客户端
-│  └─ MediaKit.Player.pas       原生 A/V 同步播放器
-├─ dep/                  Z 系依赖闭包（444 文件，保留 Z.* 原名，详见 dep/README.md）
-│  ├─ Z 基础库（Z.Core、Z.MemoryStream、Z.Json …）
-│  ├─ 光栅库（Z.MemoryRaster、Z.Agg.*、Z.JLS.* 等）
-│  ├─ 音频编解码（Z.MP3.*、Z.AAC.*、Z.FLAC.*、Z.Opus.*）与 Z.MiniAudio.*
-│  └─ 视频编解码（Z.h264.*、Z.h265.* 及 Win64 SIMD .obj）
-├─ demo/                 三台 Lazarus/FPC 实验台 + pmmake.pms + screenshots/
-├─ source-data/          CodeBuilder 配置与 PRP 改名数据（审计复现用）
-├─ LICENSES/             第三方许可全文
-├─ THIRD_PARTY_NOTICES.md  逐文件第三方归属与许可说明
-├─ LICENSE               GPL-3.0-or-later
-├─ README.md / README_en.md / llms.txt
-```
+- `src/`：MediaKit 本体，14 个 `MediaKit.*` 单元，约 2.4 万行。其中 `MediaKit.Container*.pas` 负责容器读写、类型、编解码与编码辅助；`MediaKit.FormatCenter.pas` 是格式中心；`MediaKit.Net.pas` 提供原生 Socket 与轮询基础；`MediaKit.Stream.pas` 提供帧源帧汇与流工具；`MediaKit.RTSP.pas` 与 `MediaKit.RTMP.pas` 是两种协议客户端；`MediaKit.Player.pas` 是原生 A/V 同步播放器。
+- `dep/`：Z 系依赖闭包，444 个文件，保留 `Z.*` 原名。这里包含 Z 基础库（`Z.Core`、`Z.MemoryStream`、`Z.Json` 等）、光栅库（`Z.MemoryRaster`、`Z.Agg.*`、`Z.JLS.*` 等）、音频编解码（`Z.MP3.*`、`Z.AAC.*`、`Z.FLAC.*`、`Z.Opus.*`）与 `Z.MiniAudio.*`，以及视频编解码（`Z.h264.*`、`Z.h265.*` 及 Win64 SIMD `.obj`）。逐项说明见 [`dep/README.md`](dep/README.md)。
+- `demo/`：12 台 Lazarus/FPC 实验台、统一构建脚本 `pmmake.pms`、共享界面与素材工具 `_common/`，以及 12 张 `screenshots/` 截图目录。
+- `source-data/`：CodeBuilder 配置与 PRP 改名数据，供审计复现。
+- `LICENSES/`：第三方许可全文；`THIRD_PARTY_NOTICES.md` 是逐文件第三方归属与许可说明；`LICENSE` 为 GPL-3.0-or-later。
+- 根目录文档：`README.md`、`README_en.md`、`llms.txt`。
 
 ## 3. 快速开始
 
@@ -62,7 +46,7 @@ fpc -Mdelphi -Fu src -Fu dep -FE out your_program.dpr
 ```
 
 Delphi：在工程选项的 Search path 中加入 `src;dep`；FPC/Lazarus：在 Other unit files 中加入
-`src;dep`（`pmmake.pms` 已按相对路径配置好）。
+`src;dep`（`pmmake.pms` 已按相对路径配置好，`_common` 也已加入演示工程搜索路径）。
 
 ### 3.2 最小示例：读取媒体文件信息
 
@@ -108,28 +92,57 @@ end;
 
 - 播放器：`TContainerPlayer.OpenFile` → `Play` / `Pause` / `Seek` / `SetVolume` → `Stop`，
   视频帧从 `CurrentFrame` 取 `TMRaster`，音频由 `Z.MiniAudio.Device` 输出。
-- 流媒体：`MediaKit.RTSP.TRTSPClient` 与 `MediaKit.RTMP.TRtmpClient` 提供 `Pull` / `Push`，
+- 流媒体：`MediaKit.RTSP.TRTSPClient` 与 `MediaKit.RTMP.TRTmpClient` 提供 `Pull` / `Push`，
   帧源与帧汇使用 `MediaKit.Stream` 的 `TContainerFileSource` / `TContainerStreamSink`。
   完整可运行范式见 `demo/_181_MediaKit_StreamLab`。
 
-## 4. 构建与三台演示
+## 4. 构建与十二台演示
 
 ```powershell
 pmmake demo\pmmake.pms --dry-run
 pmmake demo\pmmake.pms --build --mode=Release
 ```
 
-三台演示（均为 Lazarus/FPC 工程，只依赖 `src` 与 `dep`，细节见 [`demo/README.md`](demo/README.md)）：
+也可以用 `lazbuild` 单独构建任意实验台，例如：
 
-| 演示 | 用途 | 点击路径 | `-smoke` 结果 |
-|---|---|---|---|
-| `_179_MediaKit_EncodeLab` | H.264/H.265 + MP3 封装为 MP4 / MKV 并探针 | 选素材 → `Encode MP4 (H.264 + MP3)` / `Encode MKV (H.265 + MP3)` → `Probe Outputs` | pass=4 fail=0 |
-| `_180_MediaKit_MoviePlayer` | 原生 MP4/MKV 播放（H.264/H.265 + 四种音频，音频主时钟同步） | `Movie` 选片 → `Open` → `Play` → 拖 `Seek`/`Volume` → `Stop` | pass=32 fail=0 |
-| `_181_MediaKit_StreamLab` | RTSP / RTMP 推流拉流自测与互操作 | 选 `Protocol` 与 `Mode` → 选内置 `File` → 设 `Port`/`URL` → `Start` / `Stop` | pass=4 fail=0 |
+```powershell
+lazbuild demo\_187_MediaKit_AudioCodecMatrixLab\_187_MediaKit_AudioCodecMatrixLab.lpi
+```
 
-本轮（2026-12-20）在 FPC 3.2.2 Win64 / Release 下重新导出并完成改名前基线 + 改名后复验，
-两次构建均 3/3 成功，`-smoke` 结果与上表一致。素材文件（`*_h264.h264`、`*_h265.h265`、`*_mp3.mp3`、
-测试影片）由演示与库 API 在 exe 同目录生成，不随仓库提交。
+12 台实验台均为 Lazarus/FPC 工程，只依赖 `src`、`dep` 与 `demo/_common`，全部界面正文不小于 12pt，
+并在窗口顶部写明用途（PURPOSE）和点击路径（CLICK PATH）。每台都支持无人工点击的 `-smoke` 自测，
+运行日志写到 exe 同目录的 `*_run.log`，窗口截图写到 `*_screen.png`。
+
+### 4.1 核心实验台（3 台，需要预置素材）
+
+- **`_179_MediaKit_EncodeLab`**：把 H.264/H.265 + MP3 裸流封装成可播放的 MP4 / MKV 并探针。点击路径：选输入素材（exe 同目录）→ `Encode MP4 (H.264 + MP3)` / `Encode MKV (H.265 + MP3)` / `Encode Both` → `Probe Outputs`。`-smoke`：pass=4 fail=0。输入素材 `*_h264.h264`、`*_h265.h265`、`*_mp3.mp3` 需放在 exe 同目录，不随仓库提交。
+- **`_180_MediaKit_MoviePlayer`**：纯 Pascal 播放 MP4/MKV，覆盖 H.264/H.265 与 MP3/AAC/FLAC/Opus 四种音频，MiniAudio 出声，音频主时钟同步。点击路径：在 `Movie` 下拉选片 → `Open` → `Play` → 拖动 `Seek` / `Volume` → `Stop`。`-smoke`：pass=32 fail=0。影片需放在 exe 同目录，不随仓库提交。
+- **`_181_MediaKit_StreamLab`**：纯 Pascal RTSP / RTMP 推流与拉流自测。点击路径：选 `Protocol` 与 `Mode` → 选内置 `File` → 设 `Port`（或 `URL`）→ `Start`；`Stop` 结束常驻 Serve。`-smoke`：pass=4 fail=0。启动时会在 exe 同目录自建 4 份启动素材。
+
+### 4.2 容器与流工具实验台（9 台，全部自包含）
+
+这 9 台在 `demo/_common/` 中共享同一套窗口外壳（`MediaKitDemoBase.pas`）与合成素材生成器
+（`MediaKitDemoMedia.pas`）：运行时用内置正弦音和移动色块即时编码所需媒体，不依赖任何外部素材，
+因此克隆仓库后直接构建即可运行。
+
+- **`_182_MediaKit_FormatAtlas`**：浏览 FormatCenter 全部 11 个媒体配置，验证扩展名/MIME 查找、8 种文件头探测和编解码能力矩阵。点击路径：`Run All Checks`（或 `Detect Magic Headers`）。`-smoke`：pass=9 fail=0。
+- **`_183_MediaKit_NalToolkitLab`**：验证 MediaKit.Stream 的 Base64/Hex 往返、4 字节长度前缀 NAL 打包与拆分、H.264/H.265 NAL 分类与参数集提取。点击路径：`Run All Checks`（或 `Base64 / Hex Only`）。`-smoke`：pass=21 fail=0。
+- **`_184_MediaKit_ContainerAnatomyLab`**：现场编码一段 H.264 + MP3 的 MP4，再用 `TContainerReader` 打印轨道元数据、采样数、关键帧标志并回读首帧负载。点击路径：`Run All Checks`。`-smoke`：pass=15 fail=0。
+- **`_185_MediaKit_DemuxRoundtripLab`**：把合成 MP4 解封装成 H.264/MP3 裸流，校验 Annex-B 起始码与 SPS/PPS，再重封装为 MKV 并重新打开。点击路径：`Run All Checks`。`-smoke`：pass=14 fail=0。
+- **`_186_MediaKit_StreamPipelineLab`**：用 `TContainerFileSource → TStreamSample → TContainerStreamSink` 把 MKV（H.265 + AAC）逐采样泵入 MP4，并校验采样数与回退读取。点击路径：`Run All Checks`。`-smoke`：pass=19 fail=0。
+- **`_187_MediaKit_AudioCodecMatrixLab`**：用同一条合成音分别编码 MP3（MP4）、AAC（MKV）、FLAC（原生 `.flac`）、Opus（MKV），逐一探针回读。点击路径：`Run All Checks`。`-smoke`：pass=20 fail=0。
+- **`_188_MediaKit_RawMuxLab`**：解封装后分别用 `ContainerMuxRawFilesEx`（显式 `ckMP3`）和 `ContainerMuxRawFiles`（自动探测）重建 MP4 与 MKV。点击路径：`Run All Checks`。`-smoke`：pass=15 fail=0。
+- **`_189_MediaKit_BitstreamStatsLab`**：编码 H.264 + AAC 的 MP4 后逐帧拆 NAL，统计帧大小最小/最大/平均、IDR/slice 数量及 avcC 中的 NAL 长度字段。点击路径：`Run All Checks`。`-smoke`：pass=13 fail=0。
+- **`_190_MediaKit_QualityLadderLab`**：同一段 128x96 H.264 + MP3 分别以 QParam 22 / 30 / 38 编码，比较文件体积并验证高 QP 产物更小。点击路径：`Run All Checks`。`-smoke`：pass=9 fail=0。
+
+更多构建、目录和逐台截图说明见 [`demo/README.md`](demo/README.md)。
+
+### 4.3 本轮验证结果（2026-12-20，FPC 3.2.2 Win64 / Release）
+
+- 12 台实验台全部编译成功（12/12）。
+- `-smoke` 全部通过：3 台核心台为 4/0、32/0、4/0；9 台自包含台合计 135 项通过、0 失败。
+- 新增的 9 台自包含实验台在本地临时目录从零运行，自动生成媒体、输出日志与窗口截图，不依赖仓库外素材。
+- 修复 `MediaKit.FormatCenter` 的扩展名查找优先级：现在 `.mp4` 先命中规范扩展名 `mffMP4`，不会再被 `mffM4A` 的别名抢先匹配；`.m4a` 仍返回 `mffM4A`。
 
 ## 5. 状态、验证与已知边界
 
@@ -137,9 +150,10 @@ pmmake demo\pmmake.pms --build --mode=Release
 
 - CodeBuilder 导出：`rules used 11, files selected 467, files copied 192, files excluded 3,
   files patched 274, directives bad 0, errors 0, RESULT: SUCCESS`；
-- PRP 改名 `Z.MediaKit.*` → `MediaKit.*`：重建后 3 台 demo 编译 3/3、`-smoke` 4/0、32/0、4/0；
-- 许可合规改造（AES/Int128 替换、许可头、GPL 许可文件）后再次全量构建与三台烟测通过；
-- 仓库内 `src/`、`demo/` 已无 `Z.MediaKit` / `Z.MediaKit.*` 旧命名引用。
+- PRP 改名 `Z.MediaKit.*` → `MediaKit.*` 后重建通过，随后扩展为 12 台实验台并完成全量构建与烟测；
+- 许可合规改造（AES/Int128 替换、许可头、GPL 许可文件）后再次全量构建与烟测通过；
+- 仓库内 `src/`、`demo/` 已无 `Z.MediaKit` / `Z.MediaKit.*` 旧命名引用；
+- 逐帧自包含的 9 台新实验台全部通过，其中 `_187` 覆盖 MP4/MKV/原生 FLAC 的四种音频编解码路径，`_182` 覆盖 FormatCenter 的全部配置与探测规则。
 
 **边界与未覆盖**
 
@@ -151,7 +165,8 @@ pmmake demo\pmmake.pms --build --mode=Release
 - RTSP/RTMP 为客户端实现（Pull + Push），不含服务端监听/推流源实现（演示里的 Serve 模式是自测桩）；
 - 媒体容器聚焦 MP4 / MKV / FLAC，未实现 TS、WebM、MOV 等；H.265 编码为 intra-IRAP 子集，
   不追求与 x265 完全等价；
-- 仓库只做 Windows x64 实编译验证，Linux/macOS 的 MiniAudio 后端单元随 `dep/` 带入但未在 CI 上验证。
+- 仓库只做 Windows x64 实编译验证，Linux/macOS 的 MiniAudio 后端单元随 `dep/` 带入但未在 CI 上验证；
+- 3 台核心实验台仍按原约定读取 exe 同目录素材；需要“一键零素材”演示时请使用 9 台自包含实验台。
 
 ## 相关项目：Z 系音视频技术体系
 
@@ -202,12 +217,57 @@ Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库
 - [x] 除 `dep/` 所列组件外无其他第三方代码；`source-data/` 中保留的机器绝对路径仅为审计信息，
       不含可达凭证或私有服务信息。
 
-## 7. 截图
+## 7. 截图：12 台实验台全部实拍
 
-| EncodeLab | MoviePlayer | StreamLab |
-|---|---|---|
-| ![EncodeLab](demo/screenshots/_179_MediaKit_EncodeLab.jpg) | ![MoviePlayer](demo/screenshots/_180_MediaKit_MoviePlayer.jpg) | ![StreamLab](demo/screenshots/_181_MediaKit_StreamLab.jpg) |
-| `_179_MediaKit_EncodeLab`：MP4/MKV 封装与探针（4/0） | `_180_MediaKit_MoviePlayer`：原生播放器（32/0） | `_181_MediaKit_StreamLab`：RTSP/RTMP 推拉流（4/0） |
+所有截图均由对应实验台的 `-smoke` 运行真实生成，原图为 PNG，仓库内提供 q50 JPEG 版本。
+
+### `_179_MediaKit_EncodeLab`：MP4/MKV 封装与探针（pass=4 fail=0）
+
+![EncodeLab](demo/screenshots/_179_MediaKit_EncodeLab.jpg)
+
+### `_180_MediaKit_MoviePlayer`：原生 A/V 同步播放器（pass=32 fail=0）
+
+![MoviePlayer](demo/screenshots/_180_MediaKit_MoviePlayer.jpg)
+
+### `_181_MediaKit_StreamLab`：RTSP/RTMP 推拉流（pass=4 fail=0）
+
+![StreamLab](demo/screenshots/_181_MediaKit_StreamLab.jpg)
+
+### `_182_MediaKit_FormatAtlas`：格式中心与魔数探测（pass=9 fail=0）
+
+![FormatAtlas](demo/screenshots/_182_MediaKit_FormatAtlas.jpg)
+
+### `_183_MediaKit_NalToolkitLab`：NAL 与字节工具（pass=21 fail=0）
+
+![NalToolkitLab](demo/screenshots/_183_MediaKit_NalToolkitLab.jpg)
+
+### `_184_MediaKit_ContainerAnatomyLab`：容器轨道与采样解剖（pass=15 fail=0）
+
+![ContainerAnatomyLab](demo/screenshots/_184_MediaKit_ContainerAnatomyLab.jpg)
+
+### `_185_MediaKit_DemuxRoundtripLab`：解封装与重封装往返（pass=14 fail=0）
+
+![DemuxRoundtripLab](demo/screenshots/_185_MediaKit_DemuxRoundtripLab.jpg)
+
+### `_186_MediaKit_StreamPipelineLab`：帧源到帧汇的流式泵（pass=19 fail=0）
+
+![StreamPipelineLab](demo/screenshots/_186_MediaKit_StreamPipelineLab.jpg)
+
+### `_187_MediaKit_AudioCodecMatrixLab`：四种音频编解码矩阵（pass=20 fail=0）
+
+![AudioCodecMatrixLab](demo/screenshots/_187_MediaKit_AudioCodecMatrixLab.jpg)
+
+### `_188_MediaKit_RawMuxLab`：裸流重封装双入口（pass=15 fail=0）
+
+![RawMuxLab](demo/screenshots/_188_MediaKit_RawMuxLab.jpg)
+
+### `_189_MediaKit_BitstreamStatsLab`：码流与 NAL 统计（pass=13 fail=0）
+
+![BitstreamStatsLab](demo/screenshots/_189_MediaKit_BitstreamStatsLab.jpg)
+
+### `_190_MediaKit_QualityLadderLab`：QParam 质量阶梯（pass=9 fail=0）
+
+![QualityLadderLab](demo/screenshots/_190_MediaKit_QualityLadderLab.jpg)
 
 ## 8. 作者与相关链接
 
