@@ -22,14 +22,25 @@
 - MediaKit.Player — TContainerPlayer: OpenFile, Play, Pause, Stop, Seek, Update, SetVolume, CurrentFrame: TMRaster; audio via Z.MiniAudio.Device; video via Z.h264/Z.h265 decoders; audio-master A/V sync (concept from TFFMPEG_Player_Sync_Tool3, author's own separate code).
 
 ## Build
-- FPC/Delphi: add `src` and `dep` to unit search path. pmmake: `pmmake demo\pmmake.pms --dry-run` then `--build --mode=Release`.
-- Verified 2026-12-20 with FPC 3.2.2 Win64 Release: 3/3 demos build; smoke: _179 EncodeLab 4/0, _180 MoviePlayer 32/0, _181 StreamLab 4/0.
-- Demos use `-smoke` for unattended self-test; logs `*_run.log`, screenshots `*_screen.png` next to exe; fixtures generated next to exe (not committed).
+- FPC/Delphi: add `src` and `dep` to unit search path (demo projects also add `demo/_common`). pmmake: `pmmake demo\pmmake.pms --dry-run` then `--build --mode=Release`.
+- Verified 2026-12-20 with FPC 3.2.2 Win64 Release: 12/12 demos build; smoke: _179 EncodeLab 4/0, _180 MoviePlayer 32/0, _181 StreamLab 4/0, _182 FormatAtlas 9/0, _183 NalToolkitLab 21/0, _184 ContainerAnatomyLab 15/0, _185 DemuxRoundtripLab 14/0, _186 StreamPipelineLab 19/0, _187 AudioCodecMatrixLab 20/0, _188 RawMuxLab 15/0, _189 BitstreamStatsLab 13/0, _190 QualityLadderLab 9/0.
+- Demos use `-smoke` for unattended self-test; logs `*_run.log`, screenshots `*_screen.png` next to exe. `_182`–`_190` are self-contained (synthetic media generated at runtime via `demo/_common/MediaKitDemoMedia.pas`); `_179`–`_181` read fixtures next to the exe (not committed).
+- FormatCenter extension lookup now prefers canonical extensions: `.mp4` resolves to `mffMP4` and `.m4a` to `mffM4A`.
 
-## Demos (demo/)
+## Demos (demo/, 12 total; shared UI shell + media generator in _common/)
 - _179_MediaKit_EncodeLab — mux H.264/H.265 + MP3 to MP4/MKV, probe outputs. Buttons: `Encode MP4 (H.264 + MP3)`, `Encode MKV (H.265 + MP3)`, `Encode Both`, `Probe Outputs`.
 - _180_MediaKit_MoviePlayer — play MP4/MKV (H.264/H.265 + MP3/AAC/FLAC/Opus), MiniAudio, audio-master sync. Path: Movie → Open → Play → Seek/Volume → Stop.
 - _181_MediaKit_StreamLab — RTSP/RTMP push/pull self-test. Path: Protocol + Mode → File → Port/URL → Start; Stop.
+- _182_MediaKit_FormatAtlas — FormatCenter profile registry, extension/MIME lookup, 8 magic-header detections, codec capability matrix. Path: `Run All Checks` / `Detect Magic Headers`. Smoke 9/0.
+- _183_MediaKit_NalToolkitLab — Base64/Hex, length-prefixed NAL pack/split, H.264/H.265 NAL types and parameter extraction. Path: `Run All Checks` / `Base64 / Hex Only`. Smoke 21/0.
+- _184_MediaKit_ContainerAnatomyLab — encode H.264+MP3 MP4 in-process; TContainerReader track metadata, sample/keyframe stats, first-sample reads. Path: `Run All Checks`. Smoke 15/0.
+- _185_MediaKit_DemuxRoundtripLab — demux MP4 to raw H.264/MP3, validate Annex-B + SPS/PPS, remux to MKV and reopen. Path: `Run All Checks`. Smoke 14/0.
+- _186_MediaKit_StreamPipelineLab — TContainerFileSource → TStreamSample → TContainerStreamSink pump MKV (H.265+AAC) into MP4, count checks, rewind. Path: `Run All Checks`. Smoke 19/0.
+- _187_MediaKit_AudioCodecMatrixLab — encode MP3 (MP4), AAC (MKV), FLAC (native .flac), Opus (MKV), probe and re-read all. Path: `Run All Checks`. Smoke 20/0.
+- _188_MediaKit_RawMuxLab — ContainerMuxRawFilesEx (explicit ckMP3) and ContainerMuxRawFiles (auto-detect) rebuild MP4/MKV from demuxed raw streams. Path: `Run All Checks`. Smoke 15/0.
+- _189_MediaKit_BitstreamStatsLab — encode H.264+AAC MP4, split NALs per sample, frame-size stats and NAL-type histogram (IDR/slice). Path: `Run All Checks`. Smoke 13/0.
+- _190_MediaKit_QualityLadderLab — encode same clip at QParam 22/30/38 and verify size ladder. Path: `Run All Checks`. Smoke 9/0.
+- Screenshots: 12 q50 JPEG files under demo/screenshots/; every demo has PURPOSE + CLICK PATH in the UI and >=12pt body text.
 
 ## License — key third-party components
 - Z.h265.* — FFmpeg HEVC derived (LGPL-2.1-or-later), via Z-H265.
