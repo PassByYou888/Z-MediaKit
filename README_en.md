@@ -22,7 +22,7 @@ LCL OpenGL / Delphi FMX rendering interfaces.
 - **Native player**: plays MP4/MKV, decodes video frames into `TMRaster`, sends audio through MiniAudio, and supports audio-master clock sync, seek, pause and volume. Main unit: `MediaKit.Player`.
 - **Streaming**: provides frame source/sink abstractions, Base64/Hex/NAL helpers, an RTSP client (OPTIONS/DESCRIBE/SETUP/PLAY/PAUSE/TEARDOWN, RTP depacketiser, TCP interleaved) and an RTMP client (handshake, chunk, AMF, publish/play). Main units: `MediaKit.Stream`, `MediaKit.RTSP`, `MediaKit.RTMP`, `MediaKit.Net`.
 - **Format centre**: maps extensions, MIME types, names and magic bytes into `TMediaFileFormat`, with codec-support queries. Main unit: `MediaKit.FormatCenter`.
-- **Optional FFmpeg 9.0.2 adapter**: `MediaKit.FFmpeg` provides `TMediaKitFFmpegEncoder` (`TMRaster` frames → FFmpeg H.264 → MediaKit MP4 mux), `TMediaKitFFmpegDecoder` (MP4 → `TMRaster` frames) and `MediaKitFFmpegLoad` dynamic-library loading and diagnostics. FFmpeg binaries are not committed; download platform packages from [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases). Main unit: `MediaKit.FFmpeg`.
+- **Optional FFmpeg 9.0.2 adapter**: `MediaKit.FFmpeg` provides `TMediaKitFFmpegEncoder` (`TMRaster` frames → FFmpeg H.264 → MediaKit MP4 mux), `TMediaKitFFmpegDecoder` (MP4 → `TMRaster` frames) and `MediaKitFFmpegLoad` dynamic-library loading and diagnostics. FFmpeg binaries are not committed; platform packages are provided as assets of this repository's [v1.0.0 Release](https://github.com/PassByYou888/Z-MediaKit/releases/tag/v1.0.0) and also from [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases). Main unit: `MediaKit.FFmpeg`.
 - **Rendering interfaces**: `dep/` includes the Lazarus/LCL OpenGL presenter (`Z.DrawEngine.LCL.OpenGL`, `ZDrawEngineLCLOpenGL`) and Delphi FMX draw interfaces (`Z.DrawEngine.FMX`, `SlowFMX`, `ControlBoxForFMX`, `FMXCharacterMapBuilder`) to feed custom-drawn scenes and captures into the encoding pipeline.
 
 The codecs themselves are independent libraries by the same author, bundled in `dep/`
@@ -225,8 +225,8 @@ The Z audio/video family consists of **audio/video application frameworks**, **b
 
 **External dependencies**
 
-- [x] No FFmpeg binary or native source and no x265 source are included; `dep/Z.FFMPEG.*` is a Pascal dynamic binding of the FFmpeg 9.0.2 public C ABI (LGPL-2.1-or-later), and runtime shared libraries are obtained separately from
-      [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases); the FFmpeg prebuilt binaries are GPL v3 and are not distributed by this repository;
+- [x] The source tree contains no FFmpeg binary or native source and no x265 source; `dep/Z.FFMPEG.*` is a Pascal dynamic binding of the FFmpeg 9.0.2 public C ABI (LGPL-2.1-or-later), and runtime shared libraries are available from
+      [this repository's Releases](https://github.com/PassByYou888/Z-MediaKit/releases/tag/v1.0.0) or [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases); the FFmpeg prebuilt binaries are GPL v3 and are not distributed in the source tree;
 - [x] No third-party code beyond the components listed under `dep/`; absolute machine paths kept in
       `source-data/` are audit metadata only and contain no credentials.
 
