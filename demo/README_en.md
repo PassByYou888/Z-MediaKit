@@ -96,7 +96,7 @@ The repository commits sources, forms, `.lpi` files and the pmmake script. Delph
   - Purpose: prove the render → encode → mux → decode chain: `TDrawEngine_OpenGL` presents a gradient + moving-bar scene, `CaptureToRaster` grabs the GL frame, FFmpeg 9.0.2 `libx264` encodes 15 frames, MediaKit muxes MP4, the reader probes it, and FFmpeg decodes 15 frames back.
   - Click path: right-hand live OpenGL preview → `Run All Checks` (or `-smoke`); outputs `*_gl_ffmpeg.mp4` and `*_gl_frame0.png`.
   - Smoke: pass=17 fail=0 (FPC 3.2.2 Win64 / Release, FFmpeg `9.0.2-full_build-www.gyan.dev`).
-  - Shared libraries: set `MEDIAKIT_FFMPEG_DIR`, or place FFmpeg 9.0.2 `win64` in an `ffmpeg` folder next to the exe or its parent; the local default also checks `X:\ffmpeg\prebuilt\win64`. Prebuilt packages: [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases).
+  - Shared libraries: set `MEDIAKIT_FFMPEG_DIR`, or place FFmpeg 9.0.2 `win64` in an `ffmpeg` folder next to the exe or its parent. Prebuilt packages: [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases).
 
 ## Screenshots
 
