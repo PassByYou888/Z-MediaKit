@@ -22,9 +22,11 @@ dep\ bundles the Z dependency closure needed to build the library and demos:
     arithmetic, JsonDataObjects, mbed TLS Blowfish, IJG JPEG, libwebp-derived
     code, FastMD5/MD5_Transform-x64.
 
-No FFmpeg source code or library is bundled in this repository; FFmpeg is an
-independent optional interop target. See THIRD_PARTY_NOTICES.md for the full
-file-level attribution and LICENSES\ for the license texts.
+No FFmpeg binary or native source code is bundled in this repository. The Pascal
+dynamic binding in dep/Z.FFMPEG.* follows the FFmpeg 9.0.2 public C ABI and is
+distributed under LGPL-2.1-or-later; runtime shared libraries are downloaded
+separately from the FFMPEG-9.0.2-ForPascal repository. See THIRD_PARTY_NOTICES.md
+for the full file-level attribution and LICENSES\ for the license texts.
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
