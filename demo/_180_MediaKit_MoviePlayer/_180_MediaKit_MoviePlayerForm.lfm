@@ -1,0 +1,286 @@
+object MoviePlayerForm: T_180_MediaKit_MoviePlayerForm
+  Left = 90
+  Top = 50
+  Caption = 'MediaKit Movie Player  (native MP4 / MKV playback)'
+  ClientHeight = 700
+  ClientWidth = 1000
+  Constraints.MinHeight = 580
+  Constraints.MinWidth = 840
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -16
+  Font.Name = 'Segoe UI'
+  Font.Style = []
+  Position = poScreenCenter
+  OnClose = FormClose
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  OnShow = FormShow
+  object HeaderPanel: TPanel
+    Left = 0
+    Top = 0
+    Width = 1000
+    Height = 88
+    Align = alTop
+    BevelOuter = bvNone
+    Color = 4342338
+    ParentColor = False
+    TabOrder = 0
+    object TitleLabel: TLabel
+      Left = 18
+      Top = 6
+      Width = 620
+      Height = 32
+      Caption = 'MediaKit Movie Player'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWhite
+      Font.Height = -24
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+    object SubTitleLabel: TLabel
+      Left = 20
+      Top = 40
+      Width = 960
+      Height = 44
+      Anchors = [akLeft, akTop, akRight]
+      AutoSize = False
+      Caption = 'Purpose: play MP4/MKV movies (native H.264/H.265 + MP3/AAC/FLAC/Opus, MiniAudio, audio-master A/V sync). Click path: choose a movie -> Open -> Play -> drag Seek / Volume -> Stop. Log + screen PNG are saved next to the exe.'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWhite
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      WordWrap = True
+    end
+  end
+  object BottomPanel: TPanel
+    Left = 0
+    Top = 540
+    Width = 1000
+    Height = 160
+    Align = alBottom
+    BevelOuter = bvNone
+    Color = 15790320
+    ParentColor = False
+    TabOrder = 1
+    object FilePanel: TPanel
+      Left = 0
+      Top = 0
+      Width = 1000
+      Height = 48
+      Align = alTop
+      BevelOuter = bvNone
+      TabOrder = 0
+      object lblFile: TLabel
+        Left = 6
+        Top = 0
+        Width = 78
+        Height = 48
+        Align = alLeft
+        Alignment = taRightJustify
+        AutoSize = False
+        BorderSpacing.Right = 4
+        Caption = 'Movie:'
+        Layout = tlCenter
+      end
+      object cmbFile: TComboBox
+        Left = 84
+        Top = 8
+        Width = 260
+        Height = 32
+        Align = alLeft
+        BorderSpacing.Left = 4
+        BorderSpacing.Top = 8
+        BorderSpacing.Bottom = 6
+        Style = csDropDownList
+        ItemHeight = 24
+        ItemIndex = 0
+        Items.Strings = (
+          'MP4  -  H.264 + MP3'
+          'MKV  -  H.265 + MP3'
+          'MP4  -  H.265 + MP3'
+          'MKV  -  H.264 + MP3'
+          'MP4  -  H.264 + AAC'
+          'MKV  -  H.265 + AAC'
+          'MKV  -  H.264 + FLAC'
+          'MP4  -  H.265 + Opus')
+        TabOrder = 0
+        OnChange = cmbFileChange
+      end
+      object btnOpen: TButton
+        Left = 356
+        Top = 6
+        Width = 80
+        Height = 36
+        Align = alLeft
+        BorderSpacing.Left = 10
+        BorderSpacing.Top = 6
+        BorderSpacing.Bottom = 6
+        Caption = 'Open'
+        TabOrder = 1
+        OnClick = btnOpenClick
+      end
+      object btnPlay: TButton
+        Left = 446
+        Top = 6
+        Width = 96
+        Height = 36
+        Align = alLeft
+        BorderSpacing.Left = 8
+        BorderSpacing.Top = 6
+        BorderSpacing.Bottom = 6
+        Caption = 'Play'
+        TabOrder = 2
+        OnClick = btnPlayClick
+      end
+      object btnStop: TButton
+        Left = 550
+        Top = 6
+        Width = 80
+        Height = 36
+        Align = alLeft
+        BorderSpacing.Left = 8
+        BorderSpacing.Top = 6
+        BorderSpacing.Bottom = 6
+        Caption = 'Stop'
+        TabOrder = 3
+        OnClick = btnStopClick
+      end
+      object lblTime: TLabel
+        Left = 640
+        Top = 0
+        Width = 360
+        Height = 48
+        Align = alClient
+        Alignment = taRightJustify
+        AutoSize = False
+        BorderSpacing.Right = 12
+        Caption = '00:00.0 / 00:00.0'
+        Layout = tlCenter
+      end
+    end
+    object SeekPanel: TPanel
+      Left = 0
+      Top = 48
+      Width = 1000
+      Height = 48
+      Align = alTop
+      BevelOuter = bvNone
+      TabOrder = 1
+      object lblSeek: TLabel
+        Left = 6
+        Top = 0
+        Width = 78
+        Height = 48
+        Align = alLeft
+        Alignment = taRightJustify
+        AutoSize = False
+        BorderSpacing.Right = 4
+        Caption = 'Seek:'
+        Layout = tlCenter
+      end
+      object trkSeek: TTrackBar
+        Left = 90
+        Top = 6
+        Width = 760
+        Height = 36
+        Align = alClient
+        BorderSpacing.Left = 4
+        BorderSpacing.Top = 6
+        BorderSpacing.Bottom = 6
+        Max = 1000
+        Position = 0
+        TabOrder = 0
+        OnChange = trkSeekChange
+      end
+      object lblPos: TLabel
+        Left = 850
+        Top = 0
+        Width = 144
+        Height = 48
+        Align = alRight
+        Alignment = taRightJustify
+        AutoSize = False
+        BorderSpacing.Right = 10
+        Caption = '0.000 s'
+        Layout = tlCenter
+      end
+    end
+    object VolPanel: TPanel
+      Left = 0
+      Top = 96
+      Width = 1000
+      Height = 64
+      Align = alClient
+      BevelOuter = bvNone
+      TabOrder = 2
+      object lblVol: TLabel
+        Left = 6
+        Top = 0
+        Width = 78
+        Height = 64
+        Align = alLeft
+        Alignment = taRightJustify
+        AutoSize = False
+        BorderSpacing.Right = 4
+        Caption = 'Volume:'
+        Layout = tlCenter
+      end
+      object trkVol: TTrackBar
+        Left = 90
+        Top = 12
+        Width = 250
+        Height = 40
+        Align = alLeft
+        BorderSpacing.Left = 4
+        BorderSpacing.Top = 12
+        BorderSpacing.Bottom = 10
+        Max = 100
+        Position = 100
+        TabOrder = 0
+        OnChange = trkVolChange
+      end
+      object lblInfo: TLabel
+        Left = 350
+        Top = 0
+        Width = 640
+        Height = 64
+        Align = alClient
+        Alignment = taRightJustify
+        AutoSize = False
+        BorderSpacing.Right = 12
+        Caption = 'no movie opened'
+        Layout = tlCenter
+        WordWrap = True
+      end
+    end
+  end
+  object StagePanel: TPanel
+    Left = 0
+    Top = 88
+    Width = 1000
+    Height = 452
+    Align = alClient
+    BevelOuter = bvNone
+    Color = clBlack
+    ParentColor = False
+    TabOrder = 2
+    object PaintBox: TPaintBox
+      Left = 0
+      Top = 0
+      Width = 1000
+      Height = 452
+      Align = alClient
+      OnPaint = PaintBoxPaint
+    end
+  end
+  object Timer1: TTimer
+    Enabled = False
+    Interval = 15
+    OnTimer = Timer1Timer
+    Left = 16
+    Top = 16
+  end
+end

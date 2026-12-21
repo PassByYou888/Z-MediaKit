@@ -1,0 +1,226 @@
+object StreamLabForm: T_181_MediaKit_StreamLabForm
+  Left = 80
+  Top = 60
+  Caption = 'MediaKit Stream Lab  (pure Pascal RTSP / RTMP push + pull)'
+  ClientHeight = 720
+  ClientWidth = 1040
+  Constraints.MinHeight = 620
+  Constraints.MinWidth = 920
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -16
+  Font.Name = 'Segoe UI'
+  Font.Style = []
+  Position = poScreenCenter
+  OnClose = FormClose
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  OnShow = FormShow
+  object HeaderPanel: TPanel
+    Left = 0
+    Top = 0
+    Width = 1040
+    Height = 92
+    Align = alTop
+    BevelOuter = bvNone
+    Color = 4342338
+    ParentColor = False
+    TabOrder = 0
+    object TitleLabel: TLabel
+      Left = 18
+      Top = 6
+      Width = 620
+      Height = 32
+      Caption = 'MediaKit Stream Lab'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWhite
+      Font.Height = -24
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+    object SubTitleLabel: TLabel
+      Left = 20
+      Top = 42
+      Width = 1000
+      Height = 44
+      Anchors = [akLeft, akTop, akRight]
+      AutoSize = False
+      Caption = 'Purpose: exercise pure Pascal RTSP/RTMP push and pull for H.264, H.265, AAC, MP3, FLAC and Opus. Click path: pick Protocol and Mode -> pick a bundled File -> set Port (or URL) -> Start; Stop ends a held Serve. Outputs and logs stay next to this exe.'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWhite
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      WordWrap = True
+    end
+  end
+  object ConfigPanel: TPanel
+    Left = 0
+    Top = 92
+    Width = 1040
+    Height = 144
+    Align = alTop
+    BevelOuter = bvNone
+    Color = 15790320
+    ParentColor = False
+    TabOrder = 1
+    object lblProtocol: TLabel
+      Left = 16
+      Top = 16
+      Width = 90
+      Height = 24
+      Caption = 'Protocol:'
+    end
+    object cmbProtocol: TComboBox
+      Left = 110
+      Top = 12
+      Width = 170
+      Height = 32
+      Style = csDropDownList
+      ItemHeight = 24
+      ItemIndex = 0
+      Items.Strings = (
+        'RTMP (FLV)'
+        'RTSP (RTP/TCP)')
+      TabOrder = 0
+      OnChange = cmbProtocolChange
+    end
+    object lblMode: TLabel
+      Left = 304
+      Top = 16
+      Width = 64
+      Height = 24
+      Caption = 'Mode:'
+    end
+    object cmbMode: TComboBox
+      Left = 374
+      Top = 12
+      Width = 330
+      Height = 32
+      Style = csDropDownList
+      ItemHeight = 24
+      ItemIndex = 0
+      Items.Strings = (
+        'Self test (built-in server + push + pull)'
+        'Serve (hold stream for external player)'
+        'Push to URL'
+        'Pull from URL')
+      TabOrder = 1
+    end
+    object lblFile: TLabel
+      Left = 16
+      Top = 60
+      Width = 80
+      Height = 24
+      Caption = 'File:'
+    end
+    object cmbFile: TComboBox
+      Left = 110
+      Top = 56
+      Width = 570
+      Height = 32
+      Anchors = [akLeft, akTop, akRight]
+      Style = csDropDownList
+      ItemHeight = 24
+      TabOrder = 2
+      OnChange = cmbFileChange
+    end
+    object lblPort: TLabel
+      Left = 704
+      Top = 16
+      Width = 50
+      Height = 24
+      Anchors = [akTop, akRight]
+      Caption = 'Port:'
+    end
+    object edtPort: TEdit
+      Left = 760
+      Top = 12
+      Width = 80
+      Height = 30
+      Anchors = [akTop, akRight]
+      TabOrder = 3
+      Text = '18631'
+    end
+    object lblUrl: TLabel
+      Left = 16
+      Top = 104
+      Width = 80
+      Height = 24
+      Caption = 'URL:'
+    end
+    object edtUrl: TEdit
+      Left = 110
+      Top = 100
+      Width = 900
+      Height = 30
+      Anchors = [akLeft, akTop, akRight]
+      TabOrder = 4
+      Text = 'rtmp://127.0.0.1:18631/live/demo'
+    end
+  end
+  object ActionPanel: TPanel
+    Left = 0
+    Top = 236
+    Width = 1040
+    Height = 56
+    Align = alTop
+    BevelOuter = bvNone
+    Color = 16316625
+    ParentColor = False
+    TabOrder = 2
+    object btnStart: TButton
+      Left = 16
+      Top = 8
+      Width = 130
+      Height = 38
+      Caption = 'Start'
+      TabOrder = 0
+      OnClick = btnStartClick
+    end
+    object btnStop: TButton
+      Left = 156
+      Top = 8
+      Width = 110
+      Height = 38
+      Caption = 'Stop'
+      Enabled = False
+      TabOrder = 1
+      OnClick = btnStopClick
+    end
+    object lblStatus: TLabel
+      Left = 284
+      Top = 4
+      Width = 738
+      Height = 44
+      Anchors = [akLeft, akTop, akRight]
+      AutoSize = False
+      Caption = 'Ready. Choose protocol, mode and bundled file, then click Start.'
+      Layout = tlCenter
+      WordWrap = True
+    end
+  end
+  object LogMemo: TMemo
+    Left = 0
+    Top = 292
+    Width = 1040
+    Height = 428
+    Align = alClient
+    Font.Charset = DEFAULT_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -16
+    Font.Name = 'Consolas'
+    ParentFont = False
+    ReadOnly = True
+    ScrollBars = ssVertical
+    TabOrder = 3
+  end
+  object PollTimer: TTimer
+    Enabled = False
+    Interval = 150
+    OnTimer = PollTimerTimer
+    Left = 960
+    Top = 4
+  end
+end

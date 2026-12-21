@@ -1,0 +1,27 @@
+# Build output of the demos (Lazarus: ..\Binary and ..\Temp relative to each .lpi)
+/demo/Binary/
+/demo/Temp/
+
+# CodeBuilder export manifest (machine-local)
+/.scb_manifest
+
+# Tool-generated local Delphi search path file
+/include_path.txt
+
+# Compiler intermediates
+*.ppu
+*.o
+*.or
+*.rst
+*.compiled
+*.dcu
+*.dsk
+*.identcache
+*.local
+*.exe
+*.dll
+*.dbg
+*.map
+*.log
+__history/
+__recovery/

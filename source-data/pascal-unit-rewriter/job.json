@@ -1,0 +1,26 @@
+{
+  "schema": "pascal-unit-rewrite/v1",
+  "name": "Z-MediaKit",
+  "description": "Rename Z.MediaKit.* namespace to MediaKit.* across Z-MediaKit repository",
+  "source_dir": "R:\\Z-MediaKit",
+  "workspace_output": "D:\\Temp\\zmediakit_scb\\rewrite\\Z-MediaKit.OX2",
+  "model_output": "D:\\Temp\\zmediakit_scb\\rewrite\\Z-MediaKit_Model.OX2",
+  "units": [
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.Container.Base.pas", "new_name": "MediaKit.Container.Base.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.Container.Codec.pas", "new_name": "MediaKit.Container.Codec.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.Container.Encode.pas", "new_name": "MediaKit.Container.Encode.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.Container.FLAC.pas", "new_name": "MediaKit.Container.FLAC.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.Container.MKV.pas", "new_name": "MediaKit.Container.MKV.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.Container.MP4.pas", "new_name": "MediaKit.Container.MP4.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.Container.pas", "new_name": "MediaKit.Container.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.Container.Types.pas", "new_name": "MediaKit.Container.Types.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.FormatCenter.pas", "new_name": "MediaKit.FormatCenter.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.Net.pas", "new_name": "MediaKit.Net.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.Player.pas", "new_name": "MediaKit.Player.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.RTMP.pas", "new_name": "MediaKit.RTMP.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.RTSP.pas", "new_name": "MediaKit.RTSP.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.Stream.pas", "new_name": "MediaKit.Stream.pas" }
+  ],
+  "symbols": [],
+  "custom": []
+}

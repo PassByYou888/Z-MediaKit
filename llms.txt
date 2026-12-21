@@ -1,0 +1,71 @@
+# Z-MediaKit — LLM context file
+
+## Identity
+- Repo: PassByYou888/Z-MediaKit — pure-Pascal (Delphi + FPC) audio/video media container, playback and streaming library.
+- License: GPL-3.0-or-later. Third-party attribution: THIRD_PARTY_NOTICES.md + LICENSES/.
+- Core: `src/` — 15 units, namespace `MediaKit.*` (including optional `MediaKit.FFmpeg` adapter), renamed from `Z.MediaKit.*` via Pascal Unit Rewrite.
+- Dependency closure: `dep/` — 492 files, original `Z.*` names: Z base library, Z.MemoryRaster/Agg/JLS/JPEG/WEBP, Z.MP3.*, Z.AAC.*, Z.FLAC.*, Z.Opus.*, Z.MiniAudio.* (18/36 units), Z.h264.* (30), Z.h265.* (14), FFmpeg 9.0.2 dynamic binding (`Z.FFMPEG.*.pas/.inc`), LCL OpenGL (`Z.DrawEngine.LCL.OpenGL`) and Delphi FMX draw interfaces, plus Win64 COFF/SIMD sources.
+- FFmpeg 9.0.2 is an optional external runtime: binding source is in `dep/`, but no FFmpeg binaries or native source are committed; shared libraries come from FFMPEG-9.0.2-ForPascal Releases. x265 source is not included.
+
+## Units in src/
+- MediaKit.Container.Types — TContainerFormat (cfMP4, cfMKV, cfFLAC), TCodecKind (ckUnknown, ckH264, ckH265, ckMP3, ckAAC, ckFLAC, ckOpus), track/sample records.
+- MediaKit.Container.Base — TContainerWriterBase / TContainerReaderBase abstract classes.
+- MediaKit.Container.MP4 / MKV / FLAC — container backends.
+- MediaKit.Container — TContainerWriter (Create(cfMP4, 'out.mp4'), SetVideoTrack(ckH264, W, H, FPSNum, FPSDen, CodecPrivate), SetAudioTrackMP3(SR, Ch, Kbps), AddVideoFrame, AddAudioFrame, Finish), TContainerReader (OpenFile, OpenStream, TrackCount, TrackInfo, SampleCount, ReadSample), helpers: ContainerDetectFileFormat, ContainerProbeFile, ContainerDescribeFile, ContainerMuxRawFilesEx(cfMP4, 'in.h264', 'in.mp3', 'out.mp4', 25, 1, ckMP3, Err), ContainerDemuxFile.
+- MediaKit.Container.Codec — codec registry (TH264VideoCodec, TH265VideoCodec, TMP3AudioCodec, TAACAudioCodec, TFLACAudioCodec, TOpusAudioCodec) + Annex-B/AVCC/HEVCC/ADTS/OpusHead helpers, SPS parsing, MP3/AAC probing.
+- MediaKit.Container.Encode — TH264ContainerVideoEncoder, TH265ContainerVideoEncoder, TContainerAudioEncoder, TFLACCaptureStream (encoding helpers on top of codecs).
+- MediaKit.FormatCenter — TMediaFileFormat registry: names, extensions, MIME, canonical extension, support queries.
+- MediaKit.Net — TNetSocket/TNetListener/TNetUdpSocket + resolver (Windows Winsock / POSIX).
+- MediaKit.Stream — TContainerFileSource, TContainerStreamSink, TStreamSample, TStreamMediaInfo, Base64/Hex/NAL utilities.
+- MediaKit.RTSP — TRTSPClient, TRtspConnReader, TRtpDepacketizer (H.264/H.265/AAC/MP3/Opus/FLAC), SDP parser: pull and push.
+- MediaKit.RTMP — TRtmpClient, AMF values: handshake, chunk stream, commands, push/pull.
+- MediaKit.Player — TContainerPlayer: OpenFile, Play, Pause, Stop, Seek, Update, SetVolume, CurrentFrame: TMRaster; audio via Z.MiniAudio.Device; video via Z.h264/Z.h265 decoders; audio-master A/V sync (concept from TFFMPEG_Player_Sync_Tool3, author's own separate code).
+- MediaKit.FFmpeg — TMediaKitFFmpegEncoder (Open(codec, W, H, FPS, Bitrate), AddFrame(TMRaster), Flush, SaveMp4 via MediaKit mux), TMediaKitFFmpegDecoder (Open, ReadFrame, Close), MediaKitFFmpegLoad/Unload/Ready/Version/LibraryDir/MissingCount/Log; lookup via MEDIAKIT_FFMPEG_DIR or nearby ffmpeg/prebuilt/win64 folders.
+
+## Build
+- FPC/Delphi: add `src` and `dep` to unit search path (demo projects also add `demo/_common`). pmmake: `pmmake demo\pmmake.pms --dry-run` then `--build --mode=Release`.
+- Verified 2026-12-20 with FPC 3.2.2 Win64 Release: 13/13 demos build; smoke: _179 EncodeLab 4/0, _180 MoviePlayer 32/0, _181 StreamLab 4/0, _182 FormatAtlas 9/0, _183 NalToolkitLab 21/0, _184 ContainerAnatomyLab 15/0, _185 DemuxRoundtripLab 14/0, _186 StreamPipelineLab 19/0, _187 AudioCodecMatrixLab 20/0, _188 RawMuxLab 15/0, _189 BitstreamStatsLab 13/0, _190 QualityLadderLab 9/0, _191 OpenGLRenderLab 17/0 (FFmpeg 9.0.2 full build: 15 GL frames captured/encoded, MediaKit probes 1 H.264 track/15 samples, FFmpeg decodes 15 frames back).
+- Delphi 13 Win64 `dcc64` compiled the four FMX draw interface units with the official Z core source tree (436,005 lines, 0 errors); the FPC `dep/` closure also contains FPC-oriented clean-room units, so Delphi FMX projects need the official Z core + interfaces on the search path.
+- Demos use `-smoke` for unattended self-test; logs `*_run.log`, screenshots `*_screen.png` next to exe. `_182`–`_190` are self-contained (synthetic media generated at runtime via `demo/_common/MediaKitDemoMedia.pas`); `_179`–`_181` read fixtures next to the exe (not committed); `_191` uses LazOpenGLContext + FFmpeg 9.0.2 shared libraries.
+- FormatCenter extension lookup now prefers canonical extensions: `.mp4` resolves to `mffMP4` and `.m4a` to `mffM4A`.
+
+## Demos (demo/, 13 total; shared UI shell + media generator in _common/)
+- _179_MediaKit_EncodeLab — mux H.264/H.265 + MP3 to MP4/MKV, probe outputs. Buttons: `Encode MP4 (H.264 + MP3)`, `Encode MKV (H.265 + MP3)`, `Encode Both`, `Probe Outputs`.
+- _180_MediaKit_MoviePlayer — play MP4/MKV (H.264/H.265 + MP3/AAC/FLAC/Opus), MiniAudio, audio-master sync. Path: Movie → Open → Play → Seek/Volume → Stop.
+- _181_MediaKit_StreamLab — RTSP/RTMP push/pull self-test. Path: Protocol + Mode → File → Port/URL → Start; Stop.
+- _182_MediaKit_FormatAtlas — FormatCenter profile registry, extension/MIME lookup, 8 magic-header detections, codec capability matrix. Path: `Run All Checks` / `Detect Magic Headers`. Smoke 9/0.
+- _183_MediaKit_NalToolkitLab — Base64/Hex, length-prefixed NAL pack/split, H.264/H.265 NAL types and parameter extraction. Path: `Run All Checks` / `Base64 / Hex Only`. Smoke 21/0.
+- _184_MediaKit_ContainerAnatomyLab — encode H.264+MP3 MP4 in-process; TContainerReader track metadata, sample/keyframe stats, first-sample reads. Path: `Run All Checks`. Smoke 15/0.
+- _185_MediaKit_DemuxRoundtripLab — demux MP4 to raw H.264/MP3, validate Annex-B + SPS/PPS, remux to MKV and reopen. Path: `Run All Checks`. Smoke 14/0.
+- _186_MediaKit_StreamPipelineLab — TContainerFileSource → TStreamSample → TContainerStreamSink pump MKV (H.265+AAC) into MP4, count checks, rewind. Path: `Run All Checks`. Smoke 19/0.
+- _187_MediaKit_AudioCodecMatrixLab — encode MP3 (MP4), AAC (MKV), FLAC (native .flac), Opus (MKV), probe and re-read all. Path: `Run All Checks`. Smoke 20/0.
+- _188_MediaKit_RawMuxLab — ContainerMuxRawFilesEx (explicit ckMP3) and ContainerMuxRawFiles (auto-detect) rebuild MP4/MKV from demuxed raw streams. Path: `Run All Checks`. Smoke 15/0.
+- _189_MediaKit_BitstreamStatsLab — encode H.264+AAC MP4, split NALs per sample, frame-size stats and NAL-type histogram (IDR/slice). Path: `Run All Checks`. Smoke 13/0.
+- _190_MediaKit_QualityLadderLab — encode same clip at QParam 22/30/38 and verify size ladder. Path: `Run All Checks`. Smoke 9/0.
+- _191_MediaKit_OpenGLRenderLab — OpenGL render (TDrawEngine_OpenGL) → GL capture (TMRaster) → FFmpeg 9.0.2 libx264 encode → MediaKit MP4 mux → reader probe → FFmpeg decode. Live preview on right; outputs `*_gl_ffmpeg.mp4` and `*_gl_frame0.png`. Path: `Run All Checks` / `-smoke`. Smoke 17/0.
+- Screenshots: 13 q50 JPEG files under demo/screenshots/; every demo has PURPOSE + CLICK PATH in the UI and >=12pt body text.
+
+## License — key third-party components
+- Z.h265.* — FFmpeg HEVC derived (LGPL-2.1-or-later), via Z-H265.
+- Z.FFMPEG.* — Pascal transcription of the FFmpeg 9.0.2 public C ABI (LGPL-2.1-or-later); binaries are GPL v3 and distributed separately via FFMPEG-9.0.2-ForPascal Releases.
+- Z.DrawEngine.LCL.OpenGL / Z.DrawEngine.FMX / SlowFMX / ControlBoxForFMX / FMXCharacterMapBuilder — author's Z rendering interfaces (GPL-3.0-or-later in this combined repo).
+- Z.h264.* — Fev/David Pethes H.264 (GPLv3-or-later) via Z-H264.
+- Z.Opus.* — libopus 1.5.2 ports (BSD-3-Clause, 18 files); Z.Opus.pas/Ogg.pas author's MIT.
+- Z.MP3.* / Z.AAC.* / Z.FLAC.* / Z.MiniAudio.* — author's own (MIT standalone; part of GPL-3.0-or-later combined work here). MP3 follows CC0 miniaudio/minimp3 lineage.
+- Z.Agg.* (AGG 2.4), Z.JLS.* (MIT pascal_jls; CharLS BSD-3 arithmetic), Z.Delphi.JsonDataObjects (MIT), Z.Cipher.imp_TBlowfish.inc (Apache-2.0 mbed TLS), IJG JPEG, libwebp (BSD-3-Clause), Z.MD5.pas (MPL-2.0 or LGPL-3.0-or-later; LGPL used).
+- Z.AES.pas / Z.Int128.pas replaced with clean-room implementations from Z-H265 compliance.
+- Residual risks: embedded bitmap font resources licence unknown; Serpent reference implementation no separate licence; codec patents (HEVC/H.264/AAC/MP3) not licensed by GPL.
+
+## Verification references
+- source-data/codebuilder/Z-MediaKit.code_cfg — 11 rules export config (machine absolute paths kept for audit).
+- source-data/pascal-unit-rewriter/{job.json, Z-MediaKit.OX2, Z-MediaKit_Model.OX2} — 14 unit rename records.
+
+## Related projects — the Z audio/video family
+
+Z audio/video family note: the repositories below have no mandatory code dependency on each other (each codec library is standalone) yet belong to one technical whole — the application frameworks gather the codec libraries into a complete pure-Pascal media stack. This repo (Z-MediaKit) is the audio/video application framework: its dep/ carries Z.h264.* (from Z-H264), Z.h265.* (from Z-H265), Z.MP3.*/Z.AAC.*/Z.FLAC.*/Z.Opus.* (from the four basic audio support libraries) and the Z.MiniAudio.* playback subset, plus its own MP4/MKV/FLAC containers, native player and RTSP/RTMP streaming.
+
+- Application frameworks: Z-MediaKit (this repo) — audio/video container, playback and streaming framework (gathers H.264/H.265 video codecs + MP3/AAC/FLAC/Opus audio codecs in its dep/, MP4/MKV/FLAC containers, native player, RTSP/RTMP): https://github.com/PassByYou888/Z-MediaKit ; MiniAudioPortPascal — application-level Pascal audio framework (unified MA.* stack with MiniAudio engine + four audio codecs): https://github.com/PassByYou888/MiniAudioPortPascal
+- Basic video support libraries: Z-H264 — pure Pascal H.264 Baseline codec: https://github.com/PassByYou888/Z-H264 ; Z-H265 — pure Pascal H.265/HEVC intra-IRAP codec (shares Z.h264.Common/Stats/Types from Z-H264): https://github.com/PassByYou888/Z-H265
+- Basic audio support libraries (standalone, mutually independent): Z-MP3 — pure Pascal MP3 encoder/decoder: https://github.com/PassByYou888/Z-MP3 ; Z-AAC — pure Pascal AAC-LC encoder/decoder with ADTS and M4A: https://github.com/PassByYou888/Z-AAC ; Z-Flac — pure Pascal native FLAC encoder/decoder: https://github.com/PassByYou888/Z-Flac ; Z-Opus — pure Pascal CELT-only Opus and Ogg Opus: https://github.com/PassByYou888/Z-Opus
+- Build tool: Z-PasMake / pmmake — Pascal project generator and builder: https://github.com/PassByYou888/Z-PasMake
+- Optional external runtime: FFMPEG-9.0.2-ForPascal — FFmpeg 9.0.2 Pascal binding, docs and ten-platform prebuilt packages: https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal ; upstream reference: https://ffmpeg.org/
