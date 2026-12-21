@@ -18,8 +18,9 @@
   `FFMPEG-9.0.2-ForPascal` 仓库 Releases 另行下载，不随本仓库分发。`MediaKit.Player.pas` 注释中提到的
   `X:\ffmpeg\Z.FFMPEG.Player3.pas` 是作者本人的另一套独立库（Z 系 FFMPEG 封装），
   仅用于说明音画同步模型的设计来源。
-- 在本次合规整理中，`dep/Z.AES.pas` 与 `dep/Z.Int128.pas` 已采用 Z-H265 合规整改后的
-  独立编写洁净实现（FIPS-197 AES 与 128 位整数运算），不再包含原先来源未留档的第三方实现。
+- 在本次合规整理中，`dep/Z.AES.pas` 已采用 Z-H265 合规整改后的独立编写 clean-room 实现
+  （FIPS-197 AES）；但 `dep/Z.Int128.pas` 仍保留 `eStreamSoftware/delphi-int128` 的历史来源注释
+  （上游未提供 LICENSE 文件），尚未替换为 clean-room 版本，列为发布前需处理的残余风险。
 - H.264/AVC、H.265/HEVC、AAC、MP3 等标准涉及独立的专利许可体系，**GPL 只涉及版权，不授予专利许可**；
   商业分发编解码器前需自行做专利许可评估（详见 README 的“专利”说明）。
 
@@ -151,14 +152,13 @@
   Z.ZDB2、Z.MemoryStream、Z.MemoryRaster、Z.DrawEngine、Z.Cipher 等）由老张（PassByYou888）
   编写，按 GPL-3.0-or-later 随本仓库分发。
 
-### 1.10 已替换 / 已清除来源风险的文件
+### 1.10 AES / Int128 的来源现状
 
-- `dep/Z.AES.pas`：原文件头称基于 EldoS / Alexander Ionov 的旧实现且未附带许可；
-  已采用 Z-H265 合规整改后的独立编写 AES-128/192/256 实现（FIPS-197），不含第三方 AES 代码。
-- `dep/Z.Int128.pas`：原文件头称基于 `eStreamSoftware/delphi-int128`（上游未提供 LICENSE 文件）；
-  已采用 Z-H265 合规整改后的独立编写 128 位整数实现，不含该上游代码。
-- 两个单元随本仓库按 GPL-3.0-or-later 分发。母体 `X:\` 根目录的同名文件仍为旧版，
-  后续如回灌母体需按 Z-H265 合规记录同步替换。
+- `dep/Z.AES.pas`：已采用 Z-H265 合规整改后的独立编写 clean-room AES-128/192/256 实现（FIPS-197），
+  文件头明确声明不使用第三方 AES 代码。
+- `dep/Z.Int128.pas`：文件头仍称基于 `eStreamSoftware/delphi-int128`（上游未提供 LICENSE 文件），
+  尚属来源/许可待核实残留；发布前应替换为 Z-H265 的 clean-room 版本并复测。
+- 两单元随本仓库按 GPL-3.0-or-later 分发；在完成替换前，不应把 `Z.Int128.pas` 宣称为已清除风险的版本。
 
 ### 1.11 FFmpeg 9.0.2 动态绑定、LCL OpenGL 与 FMX 绘制接口
 

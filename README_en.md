@@ -201,8 +201,7 @@ The Z audio/video family consists of **audio/video application frameworks**, **b
 **Algorithms and copyright**
 
 - [x] `src/`, `demo/`, `source-data/` and docs are original work under **GPL-3.0-or-later**;
-- [x] `dep/Z.AES.pas` and `dep/Z.Int128.pas` are independent clean-room implementations (same as the
-      Z-H265 remediation), replacing old code with no recorded licence;
+- [!] `dep/Z.AES.pas` is an independent clean-room implementation; `dep/Z.Int128.pas` still retains the historical note "Based on https://github.com/eStreamSoftware/delphi-int128" and has not yet been replaced with a clean-room version — treat this as a residual attribution risk (differs from Z-H265; see `THIRD_PARTY_NOTICES.md`);
 - [x] Third-party derivatives are listed file by file: FFmpeg HEVC derived parts
       (LGPL-2.1-or-later), Fev/Z-H264 (GPL-3.0-or-later), libopus 1.5.2 port (BSD-3-Clause),
       miniaudio port (upstream Unlicense/MIT-0), AGG 2.4, pascal_jls (MIT), CharLS (BSD-3-Clause),
