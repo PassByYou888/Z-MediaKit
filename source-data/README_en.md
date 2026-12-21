@@ -6,12 +6,10 @@ audited and replayed.
 
 ## Files
 
-| Path | Purpose |
-|---|---|
-| `codebuilder/Z-MediaKit.code_cfg` | CodeBuilder export configuration (11 rules producing `src/`, `dep/`, `demo/`) |
-| `pascal-unit-rewriter/job.json` | Pascal Unit Rewrite job (14 Unit rules: `Z.MediaKit.*.pas` → `MediaKit.*.pas`) |
-| `pascal-unit-rewriter/Z-MediaKit.OX2` | Authoring workspace model produced from the job |
-| `pascal-unit-rewriter/Z-MediaKit_Model.OX2` | Execution model passed to `PRP.exe -M:` |
+- **`codebuilder/Z-MediaKit.code_cfg`** — CodeBuilder export configuration (11 rules producing `src/`, `dep/`, `demo/`)
+- **`pascal-unit-rewriter/job.json`** — Pascal Unit Rewrite job (14 Unit rules: `Z.MediaKit.*.pas` → `MediaKit.*.pas`)
+- **`pascal-unit-rewriter/Z-MediaKit.OX2`** — Authoring workspace model produced from the job
+- **`pascal-unit-rewriter/Z-MediaKit_Model.OX2`** — Execution model passed to `PRP.exe -M:`
 
 ## Absolute paths in the configuration
 
