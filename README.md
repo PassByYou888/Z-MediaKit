@@ -203,8 +203,7 @@ Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库
 **算法与著作权**
 
 - [x] `src/`、`demo/`、`source-data/` 与文档为作者原创，根许可 **GPL-3.0-or-later**；
-- [x] `dep/Z.AES.pas`、`dep/Z.Int128.pas` 已替换为独立编写的洁净实现（与 Z-H265 整改一致），
-      不再包含来源未附许可的旧代码；
+- [!] `dep/Z.AES.pas` 已为独立编写的洁净实现；`dep/Z.Int128.pas` 仍保留“Based on https://github.com/eStreamSoftware/delphi-int128”的历史来源注释，尚未替换为洁净实现，列为残余归属风险（与 Z-H265 的替换状态不同；详见 `THIRD_PARTY_NOTICES.md`）；
 - [x] 逐文件列出了第三方派生组件：FFmpeg HEVC 派生（LGPL-2.1-or-later）、Fev/Z-H264
       （GPL-3.0-or-later）、libopus 1.5.2 移植（BSD-3-Clause）、miniaudio 移植（上游
       Unlicense/MIT-0）、AGG 2.4、pascal_jls（MIT）、CharLS（BSD-3-Clause）、JsonDataObjects（MIT）、
