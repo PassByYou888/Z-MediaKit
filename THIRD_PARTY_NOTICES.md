@@ -16,7 +16,7 @@
 - **本仓库不包含 FFmpeg 二进制或原生源码**。`dep/Z.FFMPEG.*.pas` / `.inc` 是作者按 FFmpeg 9.0.2
   公共 C ABI 整理的 Pascal 动态绑定（LGPL-2.1-or-later）；运行期共享库由用户从
   `FFMPEG-9.0.2-ForPascal` 仓库 Releases 另行下载，不随本仓库分发。`MediaKit.Player.pas` 注释中提到的
-  `X:\ffmpeg\Z.FFMPEG.Player3.pas` 是作者本人的另一套独立库（Z 系 FFMPEG 封装），
+  `<core-lib>\ffmpeg\Z.FFMPEG.Player3.pas` 是作者本人的另一套独立库（Z 系 FFMPEG 封装），
   仅用于说明音画同步模型的设计来源。
 - 在本次合规整理中，`dep/Z.AES.pas` 已采用 Z-H265 合规整改后的独立编写 clean-room 实现
   （FIPS-197 AES）；但 `dep/Z.Int128.pas` 仍保留 `eStreamSoftware/delphi-int128` 的历史来源注释
@@ -173,7 +173,7 @@
 1. **内置默认位图字体资源**
    - 文件：`dep/Z.MemoryRaster.Font.inc`、`dep/Z.MemoryRaster.Font.Data.inc`、
      `dep/MemoryRaster_DefaultFont.RES`、`dep/MemoryRaster_LargeFont.RES`。
-   - 现状：生成自 `X:\zAI\FontBuild` 的位图字体缓存，仓库内未记录原始字体名称与许可。
+   - 现状：生成自 `<core-lib>\zAI\FontBuild` 的位图字体缓存，仓库内未记录原始字体名称与许可。
      商业发布前应补充原字体许可证明，或改用许可明确的开源字体重新生成替换。
 2. **Serpent / MARS / Twofish 等 AES 候选算法的参考实现提示**
    - `dep/Z.Cipher.imp_TSerpent.inc` 注释写明 S-box/数据路径取自 Anderson、Biham、Knudsen 的
