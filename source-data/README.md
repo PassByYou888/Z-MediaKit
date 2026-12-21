@@ -5,12 +5,10 @@
 
 ## 文件
 
-| 路径 | 说明 |
-|---|---|
-| `codebuilder/Z-MediaKit.code_cfg` | CodeBuilder 导出配置（11 条规则，编译并导出 `src/`、`dep/`、`demo/`） |
-| `pascal-unit-rewriter/job.json` | Pascal Unit Rewrite 任务单（14 条 Unit 规则：`Z.MediaKit.*.pas` → `MediaKit.*.pas`） |
-| `pascal-unit-rewriter/Z-MediaKit.OX2` | 任务单生成的编辑原版模型 |
-| `pascal-unit-rewriter/Z-MediaKit_Model.OX2` | 供 `PRP.exe -M:` 使用的转换执行模型 |
+- **`codebuilder/Z-MediaKit.code_cfg`** — CodeBuilder 导出配置（11 条规则，编译并导出 `src/`、`dep/`、`demo/`）
+- **`pascal-unit-rewriter/job.json`** — Pascal Unit Rewrite 任务单（14 条 Unit 规则：`Z.MediaKit.*.pas` → `MediaKit.*.pas`）
+- **`pascal-unit-rewriter/Z-MediaKit.OX2`** — 任务单生成的编辑原版模型
+- **`pascal-unit-rewriter/Z-MediaKit_Model.OX2`** — 供 `PRP.exe -M:` 使用的转换执行模型
 
 ## 配置中的绝对路径说明
 
