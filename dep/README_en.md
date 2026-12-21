@@ -21,7 +21,7 @@ file-level attribution and license texts.
 binding source (`Z.FFMPEG.*.pas` / `.inc`, LGPL-2.1-or-later) but no FFmpeg binaries or native source.
 At runtime `MediaKit.FFmpeg` calls `Load_ffmpeg(dir)` to open seven shared libraries; ten-platform
 prebuilt packages are published at
-[FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases).
+[FFMPEG-9.0.2-ForPascal Releases](https://gitee.com/passbyyou888/FFMPEG-9.0.2-ForPascal/releases).
 
 ## File groups (492 files)
 

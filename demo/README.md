@@ -94,7 +94,7 @@ pmmake demo\pmmake.pms --build --mode=Release
   - 用途：验证渲染→编码→封装→解码链路：`TDrawEngine_OpenGL` 呈现渐变+移动光条场景，`CaptureToRaster` 抓 GL 帧，FFmpeg 9.0.2 `libx264` 编 15 帧，MediaKit 封 MP4，探针校验后再由 FFmpeg 解码回 15 帧。
   - 点击路径：右侧实时 OpenGL 预览 → `Run All Checks`（或 `-smoke`）；输出 `*_gl_ffmpeg.mp4`、`*_gl_frame0.png`。
   - 自测：pass=17 fail=0（FPC 3.2.2 Win64 / Release，FFmpeg `9.0.2-full_build-www.gyan.dev`）。
-  - 动态库：设置 `MEDIAKIT_FFMPEG_DIR`，或把 FFmpeg 9.0.2 的 `win64` 目录放到 exe 同级/上级 `ffmpeg` 目录。预编译包见 [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases)。
+  - 动态库：设置 `MEDIAKIT_FFMPEG_DIR`，或把 FFmpeg 9.0.2 的 `win64` 目录放到 exe 同级/上级 `ffmpeg` 目录。预编译包见 [FFMPEG-9.0.2-ForPascal Releases](https://gitee.com/passbyyou888/FFMPEG-9.0.2-ForPascal/releases)。
 
 ## 截图
 

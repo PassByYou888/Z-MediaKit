@@ -18,7 +18,7 @@ H.264 / H.265 视频编解码单元，以及本轮加入的 FFmpeg 9.0.2 动态�
 **FFmpeg 是可选外部运行时**：本仓库包含 FFmpeg 9.0.2 的 Pascal 动态绑定源码（`Z.FFMPEG.*.pas` /
 `.inc`，LGPL-2.1-or-later），不包含 FFmpeg 二进制或原生源码。运行时由 `MediaKit.FFmpeg` 调用
 `Load_ffmpeg(dir)` 加载 7 个共享库；十平台预编译包发布在
-[FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases)。
+[FFMPEG-9.0.2-ForPascal Releases](https://gitee.com/passbyyou888/FFMPEG-9.0.2-ForPascal/releases)。
 
 ## 文件分组（492 个）
 

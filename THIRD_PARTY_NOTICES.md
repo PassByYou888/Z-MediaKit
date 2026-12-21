@@ -40,7 +40,7 @@
 - **文件**: `dep/Z.h264.*.pas` 30 个单元、`dep/Z.h264.Platform.inc`、6 个 Win64 COFF `.obj`、
   7 个 `.s`/`.asm` 汇编源码（`h264_simd_x64.s`、`pixel_4x4_x64.s`、`frame_x64.asm`、
   `intra_pred_x64.asm`、`motion_comp_x64.asm`、`pixel_x64.asm`、`x64inc.asm`）。
-- **来源**: `Z-H264` 项目（<https://github.com/PassByYou888/Z-H264>），GPL-3.0-or-later；
+- **来源**: `Z-H264` 项目（<https://gitee.com/passbyyou888/Z-H264>），GPL-3.0-or-later；
   其历史来源包含 David Pethes（Fev）的 H.264 代码（GPLv3-or-later）及作者老张的 Z 框架适配。
 - **许可**: GPL-3.0-or-later，与根许可相同。
 - **说明**: 保留原项目版权与许可；未在本仓库中重新声明为 MIT 或其他宽松许可。
@@ -56,7 +56,7 @@
   `Copyright (c) 2012-2013 Guillaume Martres`、`Copyright (c) 2012-2013 Gildas Cocherel`，
   FFmpeg 项目及其贡献者保留其他版权。
 - **上游许可**: FFmpeg 主体为 LGPL-2.1-or-later；另经 `Z-H265` 项目
-  （<https://github.com/PassByYou888/Z-H265>，GPL-3.0-or-later）整理发布。
+  （<https://gitee.com/passbyyou888/Z-H265>，GPL-3.0-or-later）整理发布。
 - **许可全文**: [`LICENSES/LGPL-2.1.txt`](LICENSES/LGPL-2.1.txt)。
 - **修改声明**: Z-H265 在 2026 年对上述部分进行了 Pascal 化、HEVC 8-bit 4:2:0 intra-IRAP 子集裁剪、
   接口与命名重写及 Z 框架适配；相关派生文件已在文件头保留 FFmpeg 版权与 LGPL-2.1-or-later 提示。
@@ -163,7 +163,7 @@
 ### 1.11 FFmpeg 9.0.2 动态绑定、LCL OpenGL 与 FMX 绘制接口
 
 - **文件**: `dep/Z.FFMPEG.*.pas`（10 个）、`dep/Z.FFMPEG.*.inc`（14 个）、`dep/Z.DrawEngine.LCL.OpenGL.pas`、`dep/ZDrawEngineLCLOpenGL.pas/.lpk`、`dep/Z.DrawEngine.FMX.pas`、`dep/Z.DrawEngine.SlowFMX.pas`、`dep/Z.DrawEngine.ControlBoxForFMX.pas`、`dep/Z.DrawEngine.FMXCharacterMapBuilder.pas` 及其依赖的 `Z.MediaCenter.pas`、`Z.ZDB*.pas`。
-- **来源**: 作者老张（PassByYou888）整理/编写的 Z 系 FFmpeg 9.0.2 绑定与绘制接口，对应公开仓库 <https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal>。
+- **来源**: 作者老张（PassByYou888）整理/编写的 Z 系 FFmpeg 9.0.2 绑定与绘制接口，对应公开仓库 <https://gitee.com/passbyyou888/FFMPEG-9.0.2-ForPascal>。
 - **许可**: FFmpeg 绑定文件头声明 LGPL-2.1-or-later（与 FFmpeg 一致），许可全文见 [`LICENSES/LGPL-2.1.txt`](LICENSES/LGPL-2.1.txt)；LCL/FMX 绘制接口为作者原创 Z 系单元，随本仓库按 GPL-3.0-or-later 分发。
 - **二进制边界**: 本仓库不含 FFmpeg 共享库或 `.7z` 预编译包；`FFMPEG-9.0.2-ForPascal` Releases 中的预编译二进制为 GPL v3（`--enable-gpl`、静态链接 libx264；win64 full build 另含 libx265），不改变本仓库源码的 GPL-3.0-or-later 分发口径。
 - **修改声明**: `dep/` 中的绑定与接口文件仅统一了 `{$I Z.Define.inc}` 相对 include 路径，未修改协议/API 语义。

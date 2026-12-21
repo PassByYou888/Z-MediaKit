@@ -21,7 +21,7 @@ FFmpeg 9.0.2 Pascal 绑定适配层和 LCL OpenGL / Delphi FMX 渲染接口。
 - **原生播放器**：播放 MP4/MKV，视频帧解码为 `TMRaster`，音频经 MiniAudio 输出，支持音频主时钟同步、Seek、暂停与音量控制。主要单元：`MediaKit.Player`。
 - **流式传输**：提供帧源与帧汇抽象、Base64/Hex/NAL 打包工具，以及 RTSP 客户端（OPTIONS/DESCRIBE/SETUP/PLAY/PAUSE/TEARDOWN、RTP 解包、TCP Interleaved）和 RTMP 客户端（handshake、chunk、AMF、publish/play）。主要单元：`MediaKit.Stream`、`MediaKit.RTSP`、`MediaKit.RTMP`、`MediaKit.Net`。
 - **格式中心**：把扩展名、MIME、名称和文件头特征统一映射到 `TMediaFileFormat`，并提供编解码支持查询。主要单元：`MediaKit.FormatCenter`。
-- **FFmpeg 9.0.2 可选适配**：`MediaKit.FFmpeg` 提供 `TMediaKitFFmpegEncoder`（`TMRaster` 帧 → FFmpeg H.264 → MediaKit MP4 封装）、`TMediaKitFFmpegDecoder`（MP4 → `TMRaster` 帧）以及 `MediaKitFFmpegLoad` 动态库加载与诊断。FFmpeg 二进制不随仓库提交；各平台预编译包已作为本仓库 [Releases v1.0.0](https://github.com/PassByYou888/Z-MediaKit/releases/tag/v1.0.0) 的附件提供，也可到 [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases) 获取。主要单元：`MediaKit.FFmpeg`。
+- **FFmpeg 9.0.2 可选适配**：`MediaKit.FFmpeg` 提供 `TMediaKitFFmpegEncoder`（`TMRaster` 帧 → FFmpeg H.264 → MediaKit MP4 封装）、`TMediaKitFFmpegDecoder`（MP4 → `TMRaster` 帧）以及 `MediaKitFFmpegLoad` 动态库加载与诊断。FFmpeg 二进制不随仓库提交；各平台预编译包已作为本仓库 [Releases v1.0.0](https://gitee.com/passbyyou888/Z-MediaKit/releases/tag/v1.0.0) 的附件提供，也可到 [FFMPEG-9.0.2-ForPascal Releases](https://gitee.com/passbyyou888/FFMPEG-9.0.2-ForPascal/releases) 获取。主要单元：`MediaKit.FFmpeg`。
 - **渲染接口**：`dep/` 收纳 Lazarus/LCL OpenGL 呈现接口（`Z.DrawEngine.LCL.OpenGL`、`ZDrawEngineLCLOpenGL`）与 Delphi FMX 绘制接口（`Z.DrawEngine.FMX`、`SlowFMX`、`ControlBoxForFMX`、`FMXCharacterMapBuilder`），用于把自绘画面、纹理或控件截图接入编码输出链路。
 
 原生编解码能力来自同作者的独立库，仓库内以 `dep/`（`Z.MP3.*`、`Z.AAC.*`、`Z.FLAC.*`、`Z.Opus.*`、
@@ -183,20 +183,20 @@ lazbuild demo\_187_MediaKit_AudioCodecMatrixLab\_187_MediaKit_AudioCodecMatrixLa
 Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库**和**基础音频支持库**组成。各仓库之间**没有强制代码依赖**，都能单独复制使用；但在技术体系上它们同属一个整体，由上层应用框架把编解码库集结成一套完整的纯 Pascal 媒体栈。
 
 - **音视频应用框架（上层，集结编解码库）**
-  - **[Z-MediaKit](https://github.com/PassByYou888/Z-MediaKit)** —— 纯 Pascal 音视频容器、播放与流媒体框架：原生完成 MP4 / MKV / FLAC 的封装与解封装，调度 H.264 / H.265 视频编解码与 MP3 / AAC / FLAC / Opus 音频编解码（在 `dep/` 中以 `Z.*` 原名随库提供），支持 RTSP / RTMP 推流拉流和以音频为主时钟的原生播放器。
-  - **[MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)** —— 应用级 Pascal 音频框架：把 MP3 / AAC / FLAC / Opus 四个基础音频编解码库（以 `MA.MP3.*` / `MA.AAC.*` / `MA.FLAC.*` / `MA.Opus.*` 形态）连同 MiniAudio 引擎、播放与采集、混音和空间音效集结为一套统一的 `MA.*` 音频栈。
+  - **[Z-MediaKit](https://gitee.com/passbyyou888/Z-MediaKit)** —— 纯 Pascal 音视频容器、播放与流媒体框架：原生完成 MP4 / MKV / FLAC 的封装与解封装，调度 H.264 / H.265 视频编解码与 MP3 / AAC / FLAC / Opus 音频编解码（在 `dep/` 中以 `Z.*` 原名随库提供），支持 RTSP / RTMP 推流拉流和以音频为主时钟的原生播放器。
+  - **[MiniAudioPortPascal](https://gitee.com/passbyyou888/MiniAudioPortPascal)** —— 应用级 Pascal 音频框架：把 MP3 / AAC / FLAC / Opus 四个基础音频编解码库（以 `MA.MP3.*` / `MA.AAC.*` / `MA.FLAC.*` / `MA.Opus.*` 形态）连同 MiniAudio 引擎、播放与采集、混音和空间音效集结为一套统一的 `MA.*` 音频栈。
 - **基础视频支持库（视频编解码，独立仓库）**
-  - **[Z-H264](https://github.com/PassByYou888/Z-H264)** —— 纯 Pascal H.264 Baseline 编解码库：Annex-B 裸流读写门面、片级并行多线程编码、多线程解码、Win64 x64 SIMD，GPL-3.0-or-later。
-  - **[Z-H265](https://github.com/PassByYou888/Z-H265)** —— 纯 Pascal H.265/HEVC 帧内 IRAP 编解码库：Annex-B 裸流读写门面、16x16 CTB 帧内编码与解码、片级并行多线程和帧级批解码、Win64 x64 SIMD，GPL-3.0-or-later。
+  - **[Z-H264](https://gitee.com/passbyyou888/Z-H264)** —— 纯 Pascal H.264 Baseline 编解码库：Annex-B 裸流读写门面、片级并行多线程编码、多线程解码、Win64 x64 SIMD，GPL-3.0-or-later。
+  - **[Z-H265](https://gitee.com/passbyyou888/Z-H265)** —— 纯 Pascal H.265/HEVC 帧内 IRAP 编解码库：Annex-B 裸流读写门面、16x16 CTB 帧内编码与解码、片级并行多线程和帧级批解码、Win64 x64 SIMD，GPL-3.0-or-later。
 - **基础音频支持库（音频编解码，四个库互不依赖）**
-  - **[Z-MP3](https://github.com/PassByYou888/Z-MP3)** —— 独立的纯 Pascal MP3 编解码库（MPEG-1 Layer III 编码器 + 解码器，支持 WAV / ID3 / Xing-LAME）。
-  - **[Z-AAC](https://github.com/PassByYou888/Z-AAC)** —— 独立的纯 Pascal AAC-LC 编解码库（支持 ADTS / M4A / WAV 读写）。
-  - **[Z-Flac](https://github.com/PassByYou888/Z-Flac)** —— 独立的纯 Pascal 原生 FLAC 编解码库。
-  - **[Z-Opus](https://github.com/PassByYou888/Z-Opus)** —— 独立的纯 Pascal Opus（CELT-only）与 Ogg Opus 编解码库。
-- **构建工具**：**[Z-PasMake / pmmake](https://github.com/PassByYou888/Z-PasMake)** —— 上述仓库的演示工程统一由 pmmake 生成与构建。
-- **可选外部运行时**：**[FFMPEG-9.0.2-ForPascal](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal)** —— FFmpeg 9.0.2 的 Pascal 动态绑定、文档与十平台预编译共享库（Releases 下载）。Z-MediaKit 在 `dep/` 中随附该绑定，并通过 `MediaKit.FFmpeg` 接入渲染输出链路；不改变核心纯 Pascal 栈的独立性。
+  - **[Z-MP3](https://gitee.com/passbyyou888/Z-MP3)** —— 独立的纯 Pascal MP3 编解码库（MPEG-1 Layer III 编码器 + 解码器，支持 WAV / ID3 / Xing-LAME）。
+  - **[Z-AAC](https://gitee.com/passbyyou888/Z-AAC)** —— 独立的纯 Pascal AAC-LC 编解码库（支持 ADTS / M4A / WAV 读写）。
+  - **[Z-Flac](https://gitee.com/passbyyou888/Z-Flac)** —— 独立的纯 Pascal 原生 FLAC 编解码库。
+  - **[Z-Opus](https://gitee.com/passbyyou888/Z-Opus)** —— 独立的纯 Pascal Opus（CELT-only）与 Ogg Opus 编解码库。
+- **构建工具**：**[Z-PasMake / pmmake](https://gitee.com/passbyyou888/Z-PasMake)** —— 上述仓库的演示工程统一由 pmmake 生成与构建。
+- **可选外部运行时**：**[FFMPEG-9.0.2-ForPascal](https://gitee.com/passbyyou888/FFMPEG-9.0.2-ForPascal)** —— FFmpeg 9.0.2 的 Pascal 动态绑定、文档与十平台预编译共享库（Releases 下载）。Z-MediaKit 在 `dep/` 中随附该绑定，并通过 `MediaKit.FFmpeg` 接入渲染输出链路；不改变核心纯 Pascal 栈的独立性。
 
-**本仓库在体系中的位置**：本仓库（Z-MediaKit）是音视频方向的**应用框架**，把**基础视频支持库** [Z-H264](https://github.com/PassByYou888/Z-H264)（`Z.h264.*`）、[Z-H265](https://github.com/PassByYou888/Z-H265)（`Z.h265.*`）与**基础音频支持库** [Z-MP3](https://github.com/PassByYou888/Z-MP3)（`Z.MP3.*`）、[Z-AAC](https://github.com/PassByYou888/Z-AAC)（`Z.AAC.*`）、[Z-Flac](https://github.com/PassByYou888/Z-Flac)（`Z.FLAC.*`）、[Z-Opus](https://github.com/PassByYou888/Z-Opus)（`Z.Opus.*`）连同 MiniAudio 播放子集（完整的音频应用框架见 [MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)）集结在 `dep/` 中，再叠加自己的 MP4 / MKV / FLAC 容器、原生播放器与 RTSP / RTMP 推拉流，形成完整的纯 Pascal 音视频体系。上游各库仍是可独立使用的仓库，本仓库不改变它们的独立性。
+**本仓库在体系中的位置**：本仓库（Z-MediaKit）是音视频方向的**应用框架**，把**基础视频支持库** [Z-H264](https://gitee.com/passbyyou888/Z-H264)（`Z.h264.*`）、[Z-H265](https://gitee.com/passbyyou888/Z-H265)（`Z.h265.*`）与**基础音频支持库** [Z-MP3](https://gitee.com/passbyyou888/Z-MP3)（`Z.MP3.*`）、[Z-AAC](https://gitee.com/passbyyou888/Z-AAC)（`Z.AAC.*`）、[Z-Flac](https://gitee.com/passbyyou888/Z-Flac)（`Z.FLAC.*`）、[Z-Opus](https://gitee.com/passbyyou888/Z-Opus)（`Z.Opus.*`）连同 MiniAudio 播放子集（完整的音频应用框架见 [MiniAudioPortPascal](https://gitee.com/passbyyou888/MiniAudioPortPascal)）集结在 `dep/` 中，再叠加自己的 MP4 / MKV / FLAC 容器、原生播放器与 RTSP / RTMP 推拉流，形成完整的纯 Pascal 音视频体系。上游各库仍是可独立使用的仓库，本仓库不改变它们的独立性。
 
 ## 6. 授权与法律风险自评清单
 
@@ -224,7 +224,7 @@ Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库
 **外部依赖**
 
 - [x] 本仓库源码树不包含 FFmpeg 二进制或原生源码，也不包含任何 x265 源码；`dep/Z.FFMPEG.*` 是按 FFmpeg 9.0.2 公共 C ABI 整理的 Pascal 动态绑定（LGPL-2.1-or-later），运行期共享库可从
-      [本仓库 Releases](https://github.com/PassByYou888/Z-MediaKit/releases/tag/v1.0.0) 或 [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases) 获取；FFmpeg 预编译二进制为 GPL v3，不随仓库源码树分发；
+      [本仓库 Releases](https://gitee.com/passbyyou888/Z-MediaKit/releases/tag/v1.0.0) 或 [FFMPEG-9.0.2-ForPascal Releases](https://gitee.com/passbyyou888/FFMPEG-9.0.2-ForPascal/releases) 获取；FFmpeg 预编译二进制为 GPL v3，不随仓库源码树分发；
 - [x] 除 `dep/` 所列组件外无其他第三方代码；`source-data/` 中保留的机器绝对路径仅为审计信息，
       不含可达凭证或私有服务信息。
 
@@ -287,5 +287,5 @@ Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库
 ## 8. 作者与相关链接
 
 - 作者：老张（PassByYou888），2026
-- 同系已开源仓库（Z 系音视频技术体系）：[Z-H264](https://github.com/PassByYou888/Z-H264)、[Z-H265](https://github.com/PassByYou888/Z-H265)、[Z-MP3](https://github.com/PassByYou888/Z-MP3)、[Z-AAC](https://github.com/PassByYou888/Z-AAC)、[Z-Flac](https://github.com/PassByYou888/Z-Flac)、[Z-Opus](https://github.com/PassByYou888/Z-Opus)、[MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)
+- 同系已开源仓库（Z 系音视频技术体系）：[Z-H264](https://gitee.com/passbyyou888/Z-H264)、[Z-H265](https://gitee.com/passbyyou888/Z-H265)、[Z-MP3](https://gitee.com/passbyyou888/Z-MP3)、[Z-AAC](https://gitee.com/passbyyou888/Z-AAC)、[Z-Flac](https://gitee.com/passbyyou888/Z-Flac)、[Z-Opus](https://gitee.com/passbyyou888/Z-Opus)、[MiniAudioPortPascal](https://gitee.com/passbyyou888/MiniAudioPortPascal)
 - 许可与第三方说明：[`LICENSE`](LICENSE) · [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) · [`LICENSES/`](LICENSES/)
