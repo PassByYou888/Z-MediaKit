@@ -288,3 +288,24 @@ Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库
 - 作者：老张（PassByYou888），2026
 - 同系已开源仓库（Z 系音视频技术体系）：[Z-H264](https://github.com/PassByYou888/Z-H264)、[Z-H265](https://github.com/PassByYou888/Z-H265)、[Z-MP3](https://github.com/PassByYou888/Z-MP3)、[Z-AAC](https://github.com/PassByYou888/Z-AAC)、[Z-Flac](https://github.com/PassByYou888/Z-Flac)、[Z-Opus](https://github.com/PassByYou888/Z-Opus)、[MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)
 - 许可与第三方说明：[`LICENSE`](LICENSE) · [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) · [`LICENSES/`](LICENSES/)
+
+---
+
+## 技术体系构成
+
+按项目源码文件归类：
+
+- FFmpeg 与媒体播放体系（S15）
+- H.264 视频编解码体系（S13）
+- H.265 / HEVC 视频编解码体系（S14）
+- 音频编解码与语音体系（S16）
+- 渲染与图形体系（S09）
+- 基础库体系（S01）
+
+## 代码量统计
+
+- 代码行（非空、非注释）：350,128 行
+- 物理行：439,037 行
+- 代码文件：518 个
+- 语言构成：Pascal 346,498 行（99.0%）；ASM 3,458 行（1.0%）；Shell/Bat/PS 172 行（0.0%）
+- 统计口径：代码行为非空且非注释行，不统计二进制、窗体与工程描述文件。
