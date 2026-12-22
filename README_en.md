@@ -291,3 +291,24 @@ versions are stored in the repository.
 - Author: 老张 (PassByYou888), 2026
 - Sibling repositories (the Z audio/video technology family): [Z-H264](https://gitee.com/passbyyou888/Z-H264), [Z-H265](https://gitee.com/passbyyou888/Z-H265), [Z-MP3](https://gitee.com/passbyyou888/Z-MP3), [Z-AAC](https://gitee.com/passbyyou888/Z-AAC), [Z-Flac](https://gitee.com/passbyyou888/Z-Flac), [Z-Opus](https://gitee.com/passbyyou888/Z-Opus), [MiniAudioPortPascal](https://gitee.com/passbyyou888/MiniAudioPortPascal), [FFMPEG-9.0.2-ForPascal](https://gitee.com/passbyyou888/FFMPEG-9.0.2-ForPascal)
 - Licensing: [`LICENSE`](LICENSE) · [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) · [`LICENSES/`](LICENSES/)
+
+---
+
+## Technology Systems
+
+Classified by source files:
+
+- FFmpeg & Media Playback (S15)
+- H.264 Video Codec (S13)
+- H.265 / HEVC Video Codec (S14)
+- Audio Codec & Speech (S16)
+- Rendering & Graphics (S09)
+- Core Library (S01)
+
+## Code Statistics
+
+- Code lines (non-empty, non-comment): 350,128
+- Physical lines: 439,037
+- Code files: 518
+- Language breakdown: Pascal 346,498 (99.0%); ASM 3,458 (1.0%); Shell/Bat/PS 172 (0.0%)
+- Counting rules: code lines are non-empty, non-comment lines; binaries and form/project descriptor files are excluded.
