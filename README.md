@@ -15,6 +15,8 @@ FFmpeg 9.0.2 Pascal 绑定适配层和 LCL OpenGL / Delphi FMX 渲染接口。
 - 许可：**GPL-3.0-or-later**（第三方组件归属见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)）
 - 英文文档：[`README_en.md`](README_en.md) · 面向 AI 的摘要：[`llms.txt`](llms.txt)
 
+---
+
 ## 1. 这个库做什么
 
 - **容器封装**：写入 MP4 / MKV 以及原生 FLAC 文件，管理音视频轨道参数、sample 写入与 codec private 维护。主要单元：`MediaKit.Container`、`MediaKit.Container.Base`、`MediaKit.Container.MP4`、`MediaKit.Container.MKV`、`MediaKit.Container.FLAC`。
@@ -30,6 +32,8 @@ FFmpeg 9.0.2 Pascal 绑定适配层和 LCL OpenGL / Delphi FMX 渲染接口。
 `Z.h264.*`、`Z.h265.*`、`Z.MiniAudio.*`）形式提供并在 `MediaKit.Container.Codec` 中统一封装。
 FFmpeg 9.0.2 作为**可选外部运行时**接入：`Z.FFMPEG.*` 动态绑定源码在 `dep/` 中，运行时从 `prebuilt/<平台>` 目录加载 7 个共享库，不会静态链接或把 DLL 打进本库。
 
+---
+
 ## 2. 仓库结构
 
 - `src/`：MediaKit 本体，15 个 `MediaKit.*` 单元。其中 `MediaKit.Container*.pas` 负责容器读写、类型、编解码与编码辅助；`MediaKit.FormatCenter.pas` 是格式中心；`MediaKit.Net.pas` 提供原生 Socket 与轮询基础；`MediaKit.Stream.pas` 提供帧源帧汇与流工具；`MediaKit.RTSP.pas` 与 `MediaKit.RTMP.pas` 是两种协议客户端；`MediaKit.Player.pas` 是原生 A/V 同步播放器；`MediaKit.FFmpeg.pas` 是 FFmpeg 9.0.2 编解码适配层。
@@ -38,6 +42,8 @@ FFmpeg 9.0.2 作为**可选外部运行时**接入：`Z.FFMPEG.*` 动态绑定�
 - `source-data/`：CodeBuilder 配置与 PRP 改名数据，供审计复现。
 - `LICENSES/`：第三方许可全文；`THIRD_PARTY_NOTICES.md` 是逐文件第三方归属与许可说明；`LICENSE` 为 GPL-3.0-or-later。
 - 根目录文档：`README.md`、`README_en.md`、`llms.txt`。
+
+---
 
 ## 3. 快速开始
 
@@ -101,6 +107,8 @@ end;
   帧源与帧汇使用 `MediaKit.Stream` 的 `TContainerFileSource` / `TContainerStreamSink`。
   完整可运行范式见 `demo/_181_MediaKit_StreamLab`。
 
+---
+
 ## 4. 构建与十三台演示
 
 ```powershell
@@ -155,6 +163,8 @@ lazbuild demo\_187_MediaKit_AudioCodecMatrixLab\_187_MediaKit_AudioCodecMatrixLa
 - `MediaKit.FFmpeg` 适配层通过独立的真实 DLL 烟测：`libx264` 编码 160x120@15fps 的 15 帧并封装 MP4，再由 FFmpeg 解码回 15 帧。
 - LCL OpenGL 与 Delphi FMX 绘制接口源码已纳入 `dep/`；FMX 四个接口单元在 Delphi 13 Win64（`dcc64`）下配合官方 Z 核心树编译通过（436,005 行，0 错误）。
 
+---
+
 ## 5. 状态、验证与已知边界
 
 **已验证（2026-12-20，FPC 3.2.2 Win64，Release）**
@@ -180,25 +190,7 @@ lazbuild demo\_187_MediaKit_AudioCodecMatrixLab\_187_MediaKit_AudioCodecMatrixLa
 - 仓库只做 Windows x64 实编译验证，Linux/macOS 的 MiniAudio 后端单元随 `dep/` 带入但未在 CI 上验证；
 - 3 台核心实验台仍按原约定读取 exe 同目录素材；需要“一键零素材”演示时请使用 9 台自包含实验台。
 
-## 相关项目：Z 系音视频技术体系
-
-Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库**和**基础音频支持库**组成。各仓库之间**没有强制代码依赖**，都能单独复制使用；但在技术体系上它们同属一个整体，由上层应用框架把编解码库集结成一套完整的纯 Pascal 媒体栈。
-
-- **音视频应用框架（上层，集结编解码库）**
-  - **[Z-MediaKit](https://gitee.com/passbyyou888/Z-MediaKit)** —— 纯 Pascal 音视频容器、播放与流媒体框架：原生完成 MP4 / MKV / FLAC 的封装与解封装，调度 H.264 / H.265 视频编解码与 MP3 / AAC / FLAC / Opus 音频编解码（在 `dep/` 中以 `Z.*` 原名随库提供），支持 RTSP / RTMP 推流拉流和以音频为主时钟的原生播放器。
-  - **[MiniAudioPortPascal](https://gitee.com/passbyyou888/MiniAudioPortPascal)** —— 应用级 Pascal 音频框架：把 MP3 / AAC / FLAC / Opus 四个基础音频编解码库（以 `MA.MP3.*` / `MA.AAC.*` / `MA.FLAC.*` / `MA.Opus.*` 形态）连同 MiniAudio 引擎、播放与采集、混音和空间音效集结为一套统一的 `MA.*` 音频栈。
-- **基础视频支持库（视频编解码，独立仓库）**
-  - **[Z-H264](https://gitee.com/passbyyou888/Z-H264)** —— 纯 Pascal H.264 Baseline 编解码库：Annex-B 裸流读写门面、片级并行多线程编码、多线程解码、Win64 x64 SIMD，GPL-3.0-or-later。
-  - **[Z-H265](https://gitee.com/passbyyou888/Z-H265)** —— 纯 Pascal H.265/HEVC 帧内 IRAP 编解码库：Annex-B 裸流读写门面、16x16 CTB 帧内编码与解码、片级并行多线程和帧级批解码、Win64 x64 SIMD，GPL-3.0-or-later。
-- **基础音频支持库（音频编解码，四个库互不依赖）**
-  - **[Z-MP3](https://gitee.com/passbyyou888/Z-MP3)** —— 独立的纯 Pascal MP3 编解码库（MPEG-1 Layer III 编码器 + 解码器，支持 WAV / ID3 / Xing-LAME）。
-  - **[Z-AAC](https://gitee.com/passbyyou888/Z-AAC)** —— 独立的纯 Pascal AAC-LC 编解码库（支持 ADTS / M4A / WAV 读写）。
-  - **[Z-Flac](https://gitee.com/passbyyou888/Z-Flac)** —— 独立的纯 Pascal 原生 FLAC 编解码库。
-  - **[Z-Opus](https://gitee.com/passbyyou888/Z-Opus)** —— 独立的纯 Pascal Opus（CELT-only）与 Ogg Opus 编解码库。
-- **构建工具**：**[Z-PasMake / pmmake](https://gitee.com/passbyyou888/Z-PasMake)** —— 上述仓库的演示工程统一由 pmmake 生成与构建。
-- **可选外部运行时**：**[FFMPEG-9.0.2-ForPascal](https://gitee.com/passbyyou888/FFMPEG-9.0.2-ForPascal)** —— FFmpeg 9.0.2 的 Pascal 动态绑定、文档与十平台预编译共享库（Releases 下载）。Z-MediaKit 在 `dep/` 中随附该绑定，并通过 `MediaKit.FFmpeg` 接入渲染输出链路；不改变核心纯 Pascal 栈的独立性。
-
-**本仓库在体系中的位置**：本仓库（Z-MediaKit）是音视频方向的**应用框架**，把**基础视频支持库** [Z-H264](https://gitee.com/passbyyou888/Z-H264)（`Z.h264.*`）、[Z-H265](https://gitee.com/passbyyou888/Z-H265)（`Z.h265.*`）与**基础音频支持库** [Z-MP3](https://gitee.com/passbyyou888/Z-MP3)（`Z.MP3.*`）、[Z-AAC](https://gitee.com/passbyyou888/Z-AAC)（`Z.AAC.*`）、[Z-Flac](https://gitee.com/passbyyou888/Z-Flac)（`Z.FLAC.*`）、[Z-Opus](https://gitee.com/passbyyou888/Z-Opus)（`Z.Opus.*`）连同 MiniAudio 播放子集（完整的音频应用框架见 [MiniAudioPortPascal](https://gitee.com/passbyyou888/MiniAudioPortPascal)）集结在 `dep/` 中，再叠加自己的 MP4 / MKV / FLAC 容器、原生播放器与 RTSP / RTMP 推拉流，形成完整的纯 Pascal 音视频体系。上游各库仍是可独立使用的仓库，本仓库不改变它们的独立性。
+---
 
 ## 6. 授权与法律风险自评清单
 
@@ -228,6 +220,67 @@ Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库
       [本仓库 Releases](https://gitee.com/passbyyou888/Z-MediaKit/releases/tag/v1.0.0) 或 [FFMPEG-9.0.2-ForPascal Releases](https://gitee.com/passbyyou888/FFMPEG-9.0.2-ForPascal/releases) 获取；FFmpeg 预编译二进制为 GPL v3，不随仓库源码树分发；
 - [x] 除 `dep/` 所列组件外无其他第三方代码；`source-data/` 中保留的机器绝对路径仅为审计信息，
       不含可达凭证或私有服务信息。
+
+---
+
+## 相关项目：Z 系音视频技术体系
+
+Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库**和**基础音频支持库**组成。各仓库之间**没有强制代码依赖**，都能单独复制使用；但在技术体系上它们同属一个整体，由上层应用框架把编解码库集结成一套完整的纯 Pascal 媒体栈。
+
+- **音视频应用框架（上层，集结编解码库）**
+  - **[Z-MediaKit](https://gitee.com/passbyyou888/Z-MediaKit)** —— 纯 Pascal 音视频容器、播放与流媒体框架：原生完成 MP4 / MKV / FLAC 的封装与解封装，调度 H.264 / H.265 视频编解码与 MP3 / AAC / FLAC / Opus 音频编解码（在 `dep/` 中以 `Z.*` 原名随库提供），支持 RTSP / RTMP 推流拉流和以音频为主时钟的原生播放器。
+  - **[MiniAudioPortPascal](https://gitee.com/passbyyou888/MiniAudioPortPascal)** —— 应用级 Pascal 音频框架：把 MP3 / AAC / FLAC / Opus 四个基础音频编解码库（以 `MA.MP3.*` / `MA.AAC.*` / `MA.FLAC.*` / `MA.Opus.*` 形态）连同 MiniAudio 引擎、播放与采集、混音和空间音效集结为一套统一的 `MA.*` 音频栈。
+- **基础视频支持库（视频编解码，独立仓库）**
+  - **[Z-H264](https://gitee.com/passbyyou888/Z-H264)** —— 纯 Pascal H.264 Baseline 编解码库：Annex-B 裸流读写门面、片级并行多线程编码、多线程解码、Win64 x64 SIMD，GPL-3.0-or-later。
+  - **[Z-H265](https://gitee.com/passbyyou888/Z-H265)** —— 纯 Pascal H.265/HEVC 帧内 IRAP 编解码库：Annex-B 裸流读写门面、16x16 CTB 帧内编码与解码、片级并行多线程和帧级批解码、Win64 x64 SIMD，GPL-3.0-or-later。
+- **基础音频支持库（音频编解码，四个库互不依赖）**
+  - **[Z-MP3](https://gitee.com/passbyyou888/Z-MP3)** —— 独立的纯 Pascal MP3 编解码库（MPEG-1 Layer III 编码器 + 解码器，支持 WAV / ID3 / Xing-LAME）。
+  - **[Z-AAC](https://gitee.com/passbyyou888/Z-AAC)** —— 独立的纯 Pascal AAC-LC 编解码库（支持 ADTS / M4A / WAV 读写）。
+  - **[Z-Flac](https://gitee.com/passbyyou888/Z-Flac)** —— 独立的纯 Pascal 原生 FLAC 编解码库。
+  - **[Z-Opus](https://gitee.com/passbyyou888/Z-Opus)** —— 独立的纯 Pascal Opus（CELT-only）与 Ogg Opus 编解码库。
+- **构建工具**：**[Z-PasMake / pmmake](https://gitee.com/passbyyou888/Z-PasMake)** —— 上述仓库的演示工程统一由 pmmake 生成与构建。
+- **可选外部运行时**：**[FFMPEG-9.0.2-ForPascal](https://gitee.com/passbyyou888/FFMPEG-9.0.2-ForPascal)** —— FFmpeg 9.0.2 的 Pascal 动态绑定、文档与十平台预编译共享库（Releases 下载）。Z-MediaKit 在 `dep/` 中随附该绑定，并通过 `MediaKit.FFmpeg` 接入渲染输出链路；不改变核心纯 Pascal 栈的独立性。
+
+**本仓库在体系中的位置**：本仓库（Z-MediaKit）是音视频方向的**应用框架**，把**基础视频支持库** [Z-H264](https://gitee.com/passbyyou888/Z-H264)（`Z.h264.*`）、[Z-H265](https://gitee.com/passbyyou888/Z-H265)（`Z.h265.*`）与**基础音频支持库** [Z-MP3](https://gitee.com/passbyyou888/Z-MP3)（`Z.MP3.*`）、[Z-AAC](https://gitee.com/passbyyou888/Z-AAC)（`Z.AAC.*`）、[Z-Flac](https://gitee.com/passbyyou888/Z-Flac)（`Z.FLAC.*`）、[Z-Opus](https://gitee.com/passbyyou888/Z-Opus)（`Z.Opus.*`）连同 MiniAudio 播放子集（完整的音频应用框架见 [MiniAudioPortPascal](https://gitee.com/passbyyou888/MiniAudioPortPascal)）集结在 `dep/` 中，再叠加自己的 MP4 / MKV / FLAC 容器、原生播放器与 RTSP / RTMP 推拉流，形成完整的纯 Pascal 音视频体系。上游各库仍是可独立使用的仓库，本仓库不改变它们的独立性。
+
+---
+
+## 技术体系构成
+
+按项目源码文件归类：
+
+- FFmpeg 与媒体播放体系（S15）
+- H.264 视频编解码体系（S13）
+- H.265 / HEVC 视频编解码体系（S14）
+- 音频编解码与语音体系（S16）
+- 渲染与图形体系（S09）
+- 基础库体系（S01）
+
+---
+
+## 代码量统计
+
+- 代码行（非空、非注释）：350,128 行
+- 物理行：439,037 行
+- 代码文件：518 个
+- 语言构成：Pascal 346,498 行（99.0%）；ASM 3,458 行（1.0%）；Shell/Bat/PS 172 行（0.0%）
+- 统计口径：代码行为非空且非注释行，不统计二进制、窗体与工程描述文件。
+
+---
+
+## AI 重生成成本假设估算
+
+> 说明：本仓库代码不一定是全部由 AI 生成，很多可能由人工编写；以下仅为“如果本项目全部代码由 AI 从零重新生成”的假设性估算，不代表实际发生费用。价格按 2026 年 12 月 API 标价（1 美元 ≈ 7.1 元人民币）；假设白天工作（不使用 DeepSeek 夜间空闲折扣），按统计学估算，平均每个项目会失败 3 次以上；这里按 3 次失败保守计算（1 次成功 + 3 次失败重试，共 4 次尝试），每轮尝试按源码 token 的输入 5 倍、输出 2 倍计算，不含缓存与 Batch 折扣。
+>
+> 所有项目都不是凭空造出来的，而是在反反复复的失败、跌倒与重试中不断尝试做出来的，这也是 AI 智能体开发项目的常态。在智能体与 AI 时代普及之前，作者经常推翻自己的设计与架构；每一次推翻都是一次进步，每一次推翻也都是从头再来。大家可以从 ZServer4D，以及从 ZNet 到 ZNetV2 等项目的演进中看到这种蛛丝马迹。
+
+- 源码规模：约 4,217,642 tokens（按 3.34 字符/token 抽样换算）
+- 假设 token 消耗：输入约 84,352,840 tokens、输出约 33,741,136 tokens
+- DeepSeek（deepseek-v4-pro 白天价）：约 ¥1,670（$235）
+- Claude（Claude Sonnet 5.5/5.6）：约 ¥3,593（$506）
+- GPT（GPT-6.2 Sol）：约 ¥3,593（$506）
+
+---
 
 ## 7. 截图：13 台实验台全部实拍
 
@@ -285,43 +338,10 @@ Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库
 
 ![OpenGLRenderLab](demo/screenshots/_191_MediaKit_OpenGLRenderLab.jpg)
 
+---
+
 ## 8. 作者与相关链接
 
 - 作者：老张（PassByYou888），2026
 - 同系已开源仓库（Z 系音视频技术体系）：[Z-H264](https://gitee.com/passbyyou888/Z-H264)、[Z-H265](https://gitee.com/passbyyou888/Z-H265)、[Z-MP3](https://gitee.com/passbyyou888/Z-MP3)、[Z-AAC](https://gitee.com/passbyyou888/Z-AAC)、[Z-Flac](https://gitee.com/passbyyou888/Z-Flac)、[Z-Opus](https://gitee.com/passbyyou888/Z-Opus)、[MiniAudioPortPascal](https://gitee.com/passbyyou888/MiniAudioPortPascal)
 - 许可与第三方说明：[`LICENSE`](LICENSE) · [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) · [`LICENSES/`](LICENSES/)
-
----
-
-## 技术体系构成
-
-按项目源码文件归类：
-
-- FFmpeg 与媒体播放体系（S15）
-- H.264 视频编解码体系（S13）
-- H.265 / HEVC 视频编解码体系（S14）
-- 音频编解码与语音体系（S16）
-- 渲染与图形体系（S09）
-- 基础库体系（S01）
-
-## 代码量统计
-
-- 代码行（非空、非注释）：350,128 行
-- 物理行：439,037 行
-- 代码文件：518 个
-- 语言构成：Pascal 346,498 行（99.0%）；ASM 3,458 行（1.0%）；Shell/Bat/PS 172 行（0.0%）
-- 统计口径：代码行为非空且非注释行，不统计二进制、窗体与工程描述文件。
-
----
-
-## AI 重生成成本假设估算
-
-> 说明：本仓库代码不一定是全部由 AI 生成，很多可能由人工编写；以下仅为“如果本项目全部代码由 AI 从零重新生成”的假设性估算，不代表实际发生费用。价格按 2026 年 12 月 API 标价（1 美元 ≈ 7.1 元人民币）；假设白天工作（不使用 DeepSeek 夜间空闲折扣），按统计学估算，平均每个项目会失败 3 次以上；这里按 3 次失败保守计算（1 次成功 + 3 次失败重试，共 4 次尝试），每轮尝试按源码 token 的输入 5 倍、输出 2 倍计算，不含缓存与 Batch 折扣。
->
-> 所有项目都不是凭空造出来的，而是在反反复复的失败、跌倒与重试中不断尝试做出来的，这也是 AI 智能体开发项目的常态。在智能体与 AI 时代普及之前，作者经常推翻自己的设计与架构；每一次推翻都是一次进步，每一次推翻也都是从头再来。大家可以从 ZServer4D，以及从 ZNet 到 ZNetV2 等项目的演进中看到这种蛛丝马迹。
-
-- 源码规模：约 4,217,642 tokens（按 3.34 字符/token 抽样换算）
-- 假设 token 消耗：输入约 84,352,840 tokens、输出约 33,741,136 tokens
-- DeepSeek（deepseek-v4-pro 白天价）：约 ¥1,670（$235）
-- Claude（Claude Sonnet 5.5/5.6）：约 ¥3,593（$506）
-- GPT（GPT-6.2 Sol）：约 ¥3,593（$506）
