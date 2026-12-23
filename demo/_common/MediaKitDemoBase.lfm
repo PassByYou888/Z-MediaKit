@@ -1,0 +1,177 @@
+object MediaKitDemoForm: TMediaKitDemoForm
+  Left = 296
+  Height = 760
+  Top = 250
+  Width = 1100
+  Caption = 'Z-MediaKit Demo'
+  ClientHeight = 760
+  ClientWidth = 1100
+  Font.CharSet = ANSI_CHARSET
+  Font.Height = -16
+  Font.Name = 'Segoe UI'
+  LCLVersion = '4.8.0.0'
+  object FStack: TPanel
+    Left = 0
+    Height = 244
+    Top = 0
+    Width = 1100
+    Align = alTop
+    BevelOuter = bvNone
+    ClientHeight = 244
+    ClientWidth = 1100
+    TabOrder = 0
+    object FHeader: TPanel
+      Left = 0
+      Height = 88
+      Top = 0
+      Width = 1100
+      Align = alTop
+      BevelOuter = bvNone
+      ClientHeight = 88
+      ClientWidth = 1100
+      TabOrder = 0
+      object FTitleLabel: TLabel
+        Left = 0
+        Height = 46
+        Top = 0
+        Width = 1100
+        Align = alTop
+        AutoSize = False
+        Caption = 'MediaKit Demo'
+        Font.CharSet = ANSI_CHARSET
+        Font.Height = -24
+        Font.Name = 'Segoe UI'
+        Layout = tlCenter
+        ParentFont = False
+      end
+      object FSubTitleLabel: TLabel
+        Left = 0
+        Height = 38
+        Top = 46
+        Width = 1100
+        Align = alTop
+        AutoSize = False
+        Caption = 'Z-MediaKit demo suite - designer layout for all demos'
+        Layout = tlCenter
+      end
+    end
+    object FBriefPanel: TPanel
+      Left = 0
+      Height = 92
+      Top = 88
+      Width = 1100
+      Align = alTop
+      BevelOuter = bvNone
+      ClientHeight = 92
+      ClientWidth = 1100
+      TabOrder = 1
+      object FBriefLabel: TLabel
+        Left = 0
+        Height = 92
+        Top = 0
+        Width = 1100
+        Align = alClient
+        AutoSize = False
+        Caption = 'Purpose and click path are filled by each demo at runtime.'
+        WordWrap = True
+      end
+    end
+    object FControlPanel: TPanel
+      Left = 0
+      Height = 64
+      Top = 180
+      Width = 1100
+      Align = alTop
+      ClientHeight = 64
+      ClientWidth = 1100
+      TabOrder = 2
+      object FBtnAction1: TButton
+        Left = 12
+        Height = 44
+        Top = 10
+        Width = 240
+        Caption = 'Run All Checks'
+        TabOrder = 0
+      end
+      object FBtnAction2: TButton
+        Left = 264
+        Height = 44
+        Top = 10
+        Width = 240
+        Caption = 'Secondary Action'
+        TabOrder = 1
+        Visible = False
+      end
+    end
+  end
+  object FStatusPanel: TPanel
+    Left = 0
+    Height = 34
+    Top = 726
+    Width = 1100
+    Align = alBottom
+    ClientHeight = 34
+    ClientWidth = 1100
+    TabOrder = 1
+    TabStop = True
+    object FStatusLabel: TLabel
+      Left = 1
+      Height = 32
+      Top = 1
+      Width = 1098
+      Align = alClient
+      AutoSize = False
+      Caption = 'Ready.'
+      Layout = tlCenter
+    end
+  end
+  object FMemo: TMemo
+    Left = 0
+    Height = 482
+    Top = 244
+    Width = 540
+    Align = alClient
+    Font.CharSet = ANSI_CHARSET
+    Font.Height = -16
+    Font.Name = 'Consolas'
+    Lines.Strings = (
+      'FMemo'
+    )
+    ParentFont = False
+    ReadOnly = True
+    ScrollBars = ssAutoBoth
+    TabOrder = 2
+    WordWrap = False
+  end
+  object FPreviewHost: TPanel
+    Left = 540
+    Height = 482
+    Top = 244
+    Width = 560
+    Align = alRight
+    ClientHeight = 482
+    ClientWidth = 560
+    TabOrder = 3
+    Visible = False
+    object FPreviewCaptionLabel: TLabel
+      Left = 1
+      Height = 32
+      Top = 1
+      Width = 558
+      Align = alTop
+      Alignment = taCenter
+      AutoSize = False
+      Caption = 'Preview'
+      Layout = tlCenter
+    end
+    object FPreviewClientPanel: TPanel
+      Left = 1
+      Height = 448
+      Top = 33
+      Width = 558
+      Align = alClient
+      BevelOuter = bvNone
+      TabOrder = 0
+    end
+  end
+end
