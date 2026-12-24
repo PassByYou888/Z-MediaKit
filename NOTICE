@@ -1,0 +1,29 @@
+Z-MediaKit
+Copyright (C) 2026 老张 (PassByYou888)
+
+The original Z-MediaKit source code under src\, demo\, source-data\, the
+documentation and the author-written parts of dep\ are licensed under the GNU
+General Public License, version 3 or later (GPL-3.0-or-later), except for
+third-party portions identified in THIRD_PARTY_NOTICES.md and LICENSES\. Those
+third-party portions retain their upstream copyrights and licenses; the
+documented upstream licenses are compatible with GPL-3.0-or-later.
+
+dep\ bundles the Z dependency closure needed to build the library and demos:
+  - Z.h265.* units: derived in part from FFmpeg's HEVC implementation
+    (LGPL-2.1-or-later; see LICENSES\LGPL-2.1.txt) and published in Z-H265;
+  - Z.h264.* units: from the Z-H264 project, which includes Fev H.264 code by
+    David Pethes (GPL-3.0-or-later);
+  - Z.Opus.* codec units: Pascal ports of libopus 1.5.2 (BSD-3-Clause; see
+    LICENSES\BSD-3-Clause-libopus.txt);
+  - Z.MP3.*, Z.AAC.*, Z.FLAC.* and Z.MiniAudio.* units: written/ported by the
+    author (published separately under MIT; bundled here as part of the
+    GPL-3.0-or-later combined work, original MIT terms preserved);
+  - Z base/raster closure: AGG/AggPasMod, pascal_jls, CharLS-derived
+    arithmetic, JsonDataObjects, mbed TLS Blowfish, IJG JPEG, libwebp-derived
+    code, FastMD5/MD5_Transform-x64.
+
+No FFmpeg binary or native source code is bundled in this repository. The Pascal
+dynamic binding in dep/Z.FFMPEG.* follows the FFmpeg 9.0.2 public C ABI and is
+distributed under LGPL-2.1-or-later; runtime shared libraries are downloaded
+separately from the FFMPEG-9.0.2-ForPascal repository. See THIRD_PARTY_NOTICES.md
+for the full file-level attribution and LICENSES\ for the license texts.
