@@ -1,5 +1,8 @@
 # Z-MediaKit
 
+> **Z 系开源项目导航**：本项目属于 Z 系开源生态。能力与下载总览 [zpascal.net](https://zpascal.net/) · 桌面工作台 [Z-Studio](https://zpascal.net/zstudio.html) · GitHub 镜像 [GitHub @PassByYou888](https://github.com/PassByYou888/Z-MediaKit) · 问题反馈 [Issues](https://gitee.com/passbyyou888/Z-MediaKit/issues)
+
+
 > **开发理念：以人类为中心，借助 AI 的力量。** 老张的所有项目都坚持这一原则：离开 AI 之后，人类仍然可以胜任并接手现有的开发。例如，你现在使用一个仓库的代码继续开发，可以完全脱离 AI，依靠源码、文档和常规工程流程独立完成；AI 只是加速开发的力量，不是接手项目的门槛。
 
 **Z-MediaKit 是一套纯 Pascal（Delphi / Free Pascal 双兼容）的音视频媒体容器、播放与流媒体库**：
