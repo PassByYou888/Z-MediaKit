@@ -345,7 +345,7 @@ versions are stored in the repository.
 
 ## 8. Author and links
 
-- Author: 老张 (PassByYou888), 2026
+- Author: Lao Zhang (PassByYou888), 2026
 - Sibling repositories (the Z audio/video technology family): [Z-H264](https://github.com/PassByYou888/Z-H264), [Z-H265](https://github.com/PassByYou888/Z-H265), [Z-MP3](https://github.com/PassByYou888/Z-MP3), [Z-AAC](https://github.com/PassByYou888/Z-AAC), [Z-Flac](https://github.com/PassByYou888/Z-Flac), [Z-Opus](https://github.com/PassByYou888/Z-Opus), [MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal), [FFMPEG-9.0.2-ForPascal](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal)
 - Licensing: [`LICENSE`](LICENSE) · [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) · [`LICENSES/`](LICENSES/)
 
