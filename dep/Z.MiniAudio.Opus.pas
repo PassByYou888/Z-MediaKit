@@ -389,6 +389,10 @@ function ma_opus_decode_ogg_stream_to_pcm (aStream: TCore_Stream;
   out aError: string): Boolean;
 var
   src: TPcmArray;
+  { OggOpusDecodeStream declares LongInt out parameters; keep separate
+    variables so the call is type-exact on every Delphi target. }
+  sampleRate: LongInt;
+  channels: LongInt;
 begin
   aPCM := nil;
   aSampleRate := 48000;
@@ -399,7 +403,11 @@ begin
       aError := 'nil Opus stream';
       Exit(False);
     end;
-  Result := OggOpusDecodeStream(aStream, src, aSampleRate, aChannels);
+  sampleRate := aSampleRate;
+  channels := aChannels;
+  Result := OggOpusDecodeStream(aStream, src, sampleRate, channels);
+  aSampleRate := sampleRate;
+  aChannels := channels;
   if Result then
     CopyOpusPcm(src, aPCM)
   else
@@ -842,8 +850,14 @@ begin
     want := avail;
   src := @FPcm[FCursor * FChannels];
   dst := PSingle(aDst);
-  for i := 0 to NativeUInt(want) * NativeUInt(FChannels) - 1 do
+  // FPC 3.2.2 i386 rejects a 64-bit loop counter (error 4007), so copy
+  // the interleaved sample span with an explicit 64-bit while loop.
+  i := 0;
+  while i < want * ma_uint64(FChannels) do
+  begin
     dst[i] := src[i];
+    Inc(i);
+  end;
   Inc(FCursor, want);
   aFramesRead := want;
   Result := MA_SUCCESS;

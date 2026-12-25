@@ -38,8 +38,6 @@ interface
 
 uses
   SysUtils, Classes, SyncObjs,
-  {$IFDEF MSWINDOWS}Windows,{$ENDIF}
-  {$IFDEF LINUX}Linux, UnixType,{$ENDIF}
   Z.Core, Z.h265.Types, Z.h265.Tables, Z.h265.BitStream,
   Z.h265.Params, Z.h265.CABAC, Z.h265.Residual, Z.h265.Transform,
   Z.h265.Deblock,
@@ -389,13 +387,10 @@ begin
   FDbgSliceMs := 0;
   FDbgDeblockMs := 0;
   FDbgExportMs := 0;
-  {$IFDEF MSWINDOWS}
-  QueryPerformanceFrequency(FDbgFreq);
-  if FDbgFreq <= 0 then FDbgFreq := 1;
-  {$ELSE}
-  { Linux: QPCNow returns clock_gettime(CLOCK_MONOTONIC) nanoseconds. }
-  FDbgFreq := 1000000000;
-  {$ENDIF}
+  { QPCNow returns Z.Core.GetTimeTick() milliseconds; the diagnostic
+    expressions multiply by 1000 and divide by FDbgFreq, so 1000 ticks/sec
+    makes the result milliseconds on every target. }
+  FDbgFreq := 1000;
 end;
 
 destructor TH265Decoder.Destroy;
@@ -423,27 +418,12 @@ begin
   inherited Destroy;
 end;
 
-{ Monotonic tick counter: Windows performance counter, or Linux
-  clock_gettime(CLOCK_MONOTONIC) nanoseconds (FDbgFreq is 1e9 there). }
+{ Monotonic tick counter backed by Z.Core.GetTimeTick() (milliseconds on
+  every supported compiler target; FDbgFreq is 1000 there). }
 function QPCNow: Int64;
-{$IFDEF MSWINDOWS}
-var
-  v: Int64;
 begin
-  v := 0;
-  QueryPerformanceCounter(v);
-  Result := v;
+  Result := Int64(GetTimeTick());
 end;
-{$ELSE}
-var
-  ts: TTimeSpec;
-begin
-  if clock_gettime(CLOCK_MONOTONIC, @ts) = 0 then
-      Result := Int64(ts.tv_sec) * 1000000000 + ts.tv_nsec
-  else
-      Result := 0;
-end;
-{$ENDIF}
 
 function TH265Decoder.GetThreadCount: Integer;
 begin

@@ -50,7 +50,6 @@ interface
 uses
   SysUtils, Classes, SyncObjs,
   {$IFDEF MSWINDOWS}Windows,{$ENDIF}
-  {$IFDEF LINUX}Linux, UnixType,{$ENDIF}
   Z.Core, Z.h265.Types, Z.h265.Tables, Z.h265.BitStream,
   Z.h265.Params, Z.h265.CABAC, Z.h265.Transform, Z.h265.Residual,
   Z.h265.IntraPred, Z.h265.Deblock;
@@ -178,7 +177,7 @@ type
     property  WorkersCreated: Integer read FWorkersCreated;
     { Number of slice segments in the most recently encoded picture. }
     property  LastSliceCount: Integer read FLastSlices;
-    { Per-frame timing accumulators, milliseconds. }
+    { Per-frame timing accumulators, wall seconds (diagnostics; accumulated). }
     property  DbgSliceMain: Double read FDbgSliceMain;
     property  DbgSliceJoin: Double read FDbgSliceJoin;
     property  DbgSlicePost: Double read FDbgSlicePost;
@@ -186,21 +185,18 @@ type
 
 implementation
 
+{ Portable millisecond timestamp source backed by Z.Core.GetTimeTick(),
+  which returns a monotonically increasing 64-bit millisecond counter on
+  every supported compiler target. The encoders expose DbgSlice* in
+  seconds, so callers convert tick deltas with / 1000.0. }
+function NowTicks: Int64;
+begin
+  Result := Int64(GetTimeTick());
+end;
+
 {$IFDEF MSWINDOWS}
 function H265_GetLogicalProcessorInformationEx(RelationshipType: DWORD; Buffer: Pointer;
   var ReturnedLength: DWORD): BOOL; stdcall; external 'kernel32.dll' name 'GetLogicalProcessorInformationEx';
-
-function QPCFreq: Int64;
-begin
-  QueryPerformanceFrequency(Result);
-  if Result <= 0 then
-    Result := 1;
-end;
-
-function NowTicks: Int64;
-begin
-  QueryPerformanceCounter(Result);
-end;
 
 function GetCPUCount: Integer;
 var
@@ -256,24 +252,9 @@ begin
 end;
 {$ELSE}
 
-{ Linux / other POSIX targets: NowTicks is clock_gettime(CLOCK_MONOTONIC)
-  nanoseconds (QPCFreq = 1e9), and the CPU topology comes from /proc/cpuinfo
-  because FPC's RTL CPUCount stays 1 on Linux. }
-
-function QPCFreq: Int64;
-begin
-  Result := 1000000000;
-end;
-
-function NowTicks: Int64;
-var
-  ts: TTimeSpec;
-begin
-  if clock_gettime(CLOCK_MONOTONIC, @ts) = 0 then
-      Result := Int64(ts.tv_sec) * 1000000000 + ts.tv_nsec
-  else
-      Result := 0;
-end;
+{ Non-Windows targets: the CPU topology is read from /proc/cpuinfo because
+  FPC's RTL CPUCount stays 1 on Linux. Platforms without /proc (macOS, iOS)
+  simply fall back to a logical CPU count of 1. }
 
 function H265_ReadProcCpuInfo: string;
 var
@@ -700,8 +681,10 @@ begin
   if createdNow then
     Exit;
   { Grow only when the workers finished within 1.25x of the main slice; grow
-    gradually (double) and never shrink. }
-  if (FCurSlices < FThreads) and (joinT <= mainT * 1.25) then
+    gradually (double) and never shrink. The ratio is independent of the
+    seconds-vs-tick unit, but GetTimeTick resolves 1 ms: skip the 0/0 case
+    where both sub-millisecond stages round to zero instead of growing. }
+  if (FCurSlices < FThreads) and (mainT > 0) and (joinT <= mainT * 1.25) then
   begin
     FCurSlices := FCurSlices * 2;
     if FCurSlices > FThreads then
@@ -1079,8 +1062,10 @@ begin
     FWorkers[i - 1].DoneEvent.ResetEvent;
   end;
   tk2 := NowTicks;
-  mainT := (tk1 - tk0) / QPCFreq;
-  joinT := (tk2 - tk1) / QPCFreq;
+  { Convert tick deltas from milliseconds to wall seconds, matching the
+    DbgSlice* property contract and the H.264 encoder diagnostics. }
+  mainT := Double(tk1 - tk0) / 1000.0;
+  joinT := Double(tk2 - tk1) / 1000.0;
   FDbgSliceMain := FDbgSliceMain + mainT;
   FDbgSliceJoin := FDbgSliceJoin + joinT;
 
@@ -1107,7 +1092,7 @@ begin
       DeblockPicture(FRecon, FSps.Log2CtbSize, FQp, FCbQpOffset, FCrQpOffset,
         FBetaOffsetDiv2, FTcOffsetDiv2);
   end;
-  FDbgSlicePost := FDbgSlicePost + (NowTicks - tk2) / QPCFreq;
+  FDbgSlicePost := FDbgSlicePost + Double(NowTicks - tk2) / 1000.0;
 
   if FThreadAuto then
     UpdateAutoTuning(mainT, joinT, createdNow);

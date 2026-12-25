@@ -182,9 +182,13 @@ var
   p: PByte;
 begin
   p := PByte(aSrc);
-  for i := 0 to aCount - 1 do
+  // FPC 3.2.2 i386 rejects 64-bit counters in "for" loops (error 4007);
+  // a guarded while loop preserves the zero-count and full-range semantics.
+  i := 0;
+  while i < aCount do
   begin
     aDst[i] := (p[i] - 128) / 128;
+    Inc(i);
   end;
 end;
 
@@ -194,8 +198,12 @@ var
   p: PSmallInt;
 begin
   p := PSmallInt(aSrc);
-  for i := 0 to aCount - 1 do
+  i := 0;
+  while i < aCount do
+  begin
     aDst[i] := p[i] / 32768.0;
+    Inc(i);
+  end;
 end;
 
 procedure Fmt_S24_To_F32 (aDst: PSingle; aSrc: Pointer; aCount: ma_uint64);
@@ -204,8 +212,12 @@ var
   p: PByte;
 begin
   p := PByte(aSrc);
-  for i := 0 to aCount - 1 do
+  i := 0;
+  while i < aCount do
+  begin
     aDst[i] := ma_read_s24(p + i * 3) / 8388608.0;
+    Inc(i);
+  end;
 end;
 
 procedure Fmt_S32_To_F32 (aDst: PSingle; aSrc: Pointer; aCount: ma_uint64);
@@ -214,8 +226,12 @@ var
   p: PInteger;
 begin
   p := PInteger(aSrc);
-  for i := 0 to aCount - 1 do
+  i := 0;
+  while i < aCount do
+  begin
     aDst[i] := p[i] / 2147483648.0;
+    Inc(i);
+  end;
 end;
 
 procedure Fmt_F32_Copy (aDst: PSingle; aSrc: Pointer; aCount: ma_uint64);
@@ -230,8 +246,12 @@ var
   p: PByte;
 begin
   p := PByte(aDst);
-  for i := 0 to aCount - 1 do
+  i := 0;
+  while i < aCount do
+  begin
     p[i] := ma_round_f32_to_u8(aSrc[i]);
+    Inc(i);
+  end;
 end;
 
 procedure Fmt_F32_To_S16_NoDither (aDst: Pointer; aSrc: PSingle; aCount: ma_uint64; aDither: Boolean);
@@ -240,8 +260,12 @@ var
   p: PSmallInt;
 begin
   p := PSmallInt(aDst);
-  for i := 0 to aCount - 1 do
+  i := 0;
+  while i < aCount do
+  begin
     p[i] := ma_round_f32_to_s16(aSrc[i]);
+    Inc(i);
+  end;
 end;
 
 procedure Fmt_F32_To_S24_NoDither (aDst: Pointer; aSrc: PSingle; aCount: ma_uint64; aDither: Boolean);
@@ -252,7 +276,8 @@ var
   s: ma_int32;
 begin
   p := PByte(aDst);
-  for i := 0 to aCount - 1 do
+  i := 0;
+  while i < aCount do
   begin
     v := aSrc[i];
     if v <= -1.0 then
@@ -262,6 +287,7 @@ begin
     else
       s := ma_int32(Round(v * 8388607.0));
     ma_write_s24(p + i * 3, s);
+    Inc(i);
   end;
 end;
 
@@ -271,8 +297,12 @@ var
   p: PInteger;
 begin
   p := PInteger(aDst);
-  for i := 0 to aCount - 1 do
+  i := 0;
+  while i < aCount do
+  begin
     p[i] := ma_round_f32_to_s32(aSrc[i]);
+    Inc(i);
+  end;
 end;
 
 procedure Fmt_F32_CopyOut (aDst: Pointer; aSrc: PSingle; aCount: ma_uint64; aDither: Boolean);
@@ -454,8 +484,12 @@ begin
     else
       lsb := 1.0 / 2147483648.0;
     end;
-    for i := 0 to sampleCount - 1 do
+    i := 0;
+    while i < sampleCount do
+    begin
       aSrc[i] := aSrc[i] + FDither.Next * (lsb * 0.5);
+      Inc(i);
+    end;
   end;
 
   FORMAT_FROM_F32[FFormatOut](aDst, aSrc, sampleCount, FDitherMode <> ma_dither_mode_none);
@@ -513,8 +547,12 @@ begin
     base0 := @FScratchWork[i0 * FChannelsOut];
     base1 := @FScratchWork[(i0 + 1) * FChannelsOut];
     dstSample := @aDst[outCount * FChannelsOut];
-    for c := 0 to FChannelsOut - 1 do
+    c := 0;
+    while c < FChannelsOut do
+    begin
       dstSample[c] := base0[c] * (1.0 - frac) + base1[c] * frac;
+      Inc(c);
+    end;
     Inc(outCount);
     p := p + FStep;
   end;

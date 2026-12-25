@@ -14,8 +14,9 @@
 { *                                                                          * }
 { * Scope of verification: compiled for android (ARM32) and android64        * }
 { * (ARM64). No Android device was attached to this machine, so it has NOT   * }
-{ * been run. Linking is static against libaaudio.so, which means the        * }
-{ * application must declare a minimum SDK of 26.                            * }
+{ * been run. libaaudio.so is resolved with dlopen at runtime rather than    * }
+{ * linked statically, so the application keeps API 23 compatibility and     * }
+{ * falls back to the Null backend on devices without AAudio (below API 26). * }
 { **************************************************************************** }
 
 unit Z.MiniAudio.Backend.AAudio;
@@ -77,6 +78,11 @@ implementation
 {$IFDEF ANDROID}
 
 uses
+  {$IFDEF FPC}
+  DynLibs,
+  {$ELSE}
+  Posix.Dlfcn,
+  {$ENDIF}
   Z.MiniAudio.Utils;
 
 const
@@ -136,66 +142,150 @@ type
   TmaAAudioErrorCallback    = procedure (aStream, aUserData: Pointer; aError: ma_int32); cdecl;
 
 { --- AAudio entry points -------------------------------------------------- }
-function AAudio_createStreamBuilder (out aBuilder: Pointer): ma_int32; cdecl;
-  external AAudioLib name 'AAudio_createStreamBuilder';
-function AAudioStreamBuilder_delete (aBuilder: Pointer): ma_int32; cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_delete';
-procedure AAudioStreamBuilder_setDeviceId (aBuilder: Pointer; aDeviceId: ma_int32); cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_setDeviceId';
-procedure AAudioStreamBuilder_setDirection (aBuilder: Pointer; aDirection: ma_int32); cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_setDirection';
-procedure AAudioStreamBuilder_setSharingMode (aBuilder: Pointer; aMode: ma_int32); cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_setSharingMode';
-procedure AAudioStreamBuilder_setFormat (aBuilder: Pointer; aFormat: ma_int32); cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_setFormat';
-procedure AAudioStreamBuilder_setChannelCount (aBuilder: Pointer; aChannels: ma_int32); cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_setChannelCount';
-procedure AAudioStreamBuilder_setSampleRate (aBuilder: Pointer; aRate: ma_int32); cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_setSampleRate';
-procedure AAudioStreamBuilder_setBufferCapacityInFrames (aBuilder: Pointer; aFrames: ma_int32); cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_setBufferCapacityInFrames';
-procedure AAudioStreamBuilder_setFramesPerDataCallback (aBuilder: Pointer; aFrames: ma_int32); cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_setFramesPerDataCallback';
-procedure AAudioStreamBuilder_setDataCallback (aBuilder: Pointer; aCallback: TmaAAudioDataCallback; aUserData: Pointer); cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_setDataCallback';
-procedure AAudioStreamBuilder_setErrorCallback (aBuilder: Pointer; aCallback: TmaAAudioErrorCallback; aUserData: Pointer); cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_setErrorCallback';
-procedure AAudioStreamBuilder_setPerformanceMode (aBuilder: Pointer; aMode: ma_int32); cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_setPerformanceMode';
-procedure AAudioStreamBuilder_setUsage (aBuilder: Pointer; aUsage: ma_int32); cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_setUsage';
-procedure AAudioStreamBuilder_setContentType (aBuilder: Pointer; aContentType: ma_int32); cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_setContentType';
-procedure AAudioStreamBuilder_setInputPreset (aBuilder: Pointer; aPreset: ma_int32); cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_setInputPreset';
-procedure AAudioStreamBuilder_setAllowedCapturePolicy (aBuilder: Pointer; aPolicy: ma_int32); cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_setAllowedCapturePolicy';
-function AAudioStreamBuilder_openStream (aBuilder: Pointer; out aStream: Pointer): ma_int32; cdecl;
-  external AAudioLib name 'AAudioStreamBuilder_openStream';
+{ libaaudio.so only exists on Android 8.0 (API 26) and newer, while Delphi
+  links Android apps against android-23 by default. Resolve the functions with
+  dlopen so the library still links on API 23 and falls back to Null on older
+  devices. setAllowedCapturePolicy was added in API 29 and stays optional. }
+var
+  AAudioHandle: NativeUInt;
+  AAudioLoadAttempted: Boolean;
+  AAudioLoaded: Boolean;
 
-function AAudioStream_close (aStream: Pointer): ma_int32; cdecl;
-  external AAudioLib name 'AAudioStream_close';
-function AAudioStream_getState (aStream: Pointer): ma_int32; cdecl;
-  external AAudioLib name 'AAudioStream_getState';
-function AAudioStream_waitForStateChange (aStream: Pointer; aInputState: ma_int32;
-  out aNextState: ma_int32; aTimeoutInNanoseconds: Int64): ma_int32; cdecl;
-  external AAudioLib name 'AAudioStream_waitForStateChange';
-function AAudioStream_getFormat (aStream: Pointer): ma_int32; cdecl;
-  external AAudioLib name 'AAudioStream_getFormat';
-function AAudioStream_getChannelCount (aStream: Pointer): ma_int32; cdecl;
-  external AAudioLib name 'AAudioStream_getChannelCount';
-function AAudioStream_getSampleRate (aStream: Pointer): ma_int32; cdecl;
-  external AAudioLib name 'AAudioStream_getSampleRate';
-function AAudioStream_getBufferCapacityInFrames (aStream: Pointer): ma_int32; cdecl;
-  external AAudioLib name 'AAudioStream_getBufferCapacityInFrames';
-function AAudioStream_getFramesPerDataCallback (aStream: Pointer): ma_int32; cdecl;
-  external AAudioLib name 'AAudioStream_getFramesPerDataCallback';
-function AAudioStream_getFramesPerBurst (aStream: Pointer): ma_int32; cdecl;
-  external AAudioLib name 'AAudioStream_getFramesPerBurst';
-function AAudioStream_requestStart (aStream: Pointer): ma_int32; cdecl;
-  external AAudioLib name 'AAudioStream_requestStart';
-function AAudioStream_requestStop (aStream: Pointer): ma_int32; cdecl;
-  external AAudioLib name 'AAudioStream_requestStop';
+  AAudio_createStreamBuilder: function (out aBuilder: Pointer): ma_int32; cdecl;
+  AAudioStreamBuilder_delete: function (aBuilder: Pointer): ma_int32; cdecl;
+  AAudioStreamBuilder_setDeviceId: procedure (aBuilder: Pointer; aDeviceId: ma_int32); cdecl;
+  AAudioStreamBuilder_setDirection: procedure (aBuilder: Pointer; aDirection: ma_int32); cdecl;
+  AAudioStreamBuilder_setSharingMode: procedure (aBuilder: Pointer; aMode: ma_int32); cdecl;
+  AAudioStreamBuilder_setFormat: procedure (aBuilder: Pointer; aFormat: ma_int32); cdecl;
+  AAudioStreamBuilder_setChannelCount: procedure (aBuilder: Pointer; aChannels: ma_int32); cdecl;
+  AAudioStreamBuilder_setSampleRate: procedure (aBuilder: Pointer; aRate: ma_int32); cdecl;
+  AAudioStreamBuilder_setBufferCapacityInFrames: procedure (aBuilder: Pointer; aFrames: ma_int32); cdecl;
+  AAudioStreamBuilder_setFramesPerDataCallback: procedure (aBuilder: Pointer; aFrames: ma_int32); cdecl;
+  AAudioStreamBuilder_setDataCallback: procedure (aBuilder: Pointer; aCallback: TmaAAudioDataCallback; aUserData: Pointer); cdecl;
+  AAudioStreamBuilder_setErrorCallback: procedure (aBuilder: Pointer; aCallback: TmaAAudioErrorCallback; aUserData: Pointer); cdecl;
+  AAudioStreamBuilder_setPerformanceMode: procedure (aBuilder: Pointer; aMode: ma_int32); cdecl;
+  AAudioStreamBuilder_setUsage: procedure (aBuilder: Pointer; aUsage: ma_int32); cdecl;
+  AAudioStreamBuilder_setContentType: procedure (aBuilder: Pointer; aContentType: ma_int32); cdecl;
+  AAudioStreamBuilder_setInputPreset: procedure (aBuilder: Pointer; aPreset: ma_int32); cdecl;
+  AAudioStreamBuilder_setAllowedCapturePolicy: procedure (aBuilder: Pointer; aPolicy: ma_int32); cdecl;
+  AAudioStreamBuilder_openStream: function (aBuilder: Pointer; out aStream: Pointer): ma_int32; cdecl;
+
+  AAudioStream_close: function (aStream: Pointer): ma_int32; cdecl;
+  AAudioStream_getState: function (aStream: Pointer): ma_int32; cdecl;
+  AAudioStream_waitForStateChange: function (aStream: Pointer; aInputState: ma_int32;
+    out aNextState: ma_int32; aTimeoutInNanoseconds: Int64): ma_int32; cdecl;
+  AAudioStream_getFormat: function (aStream: Pointer): ma_int32; cdecl;
+  AAudioStream_getChannelCount: function (aStream: Pointer): ma_int32; cdecl;
+  AAudioStream_getSampleRate: function (aStream: Pointer): ma_int32; cdecl;
+  AAudioStream_getBufferCapacityInFrames: function (aStream: Pointer): ma_int32; cdecl;
+  AAudioStream_getFramesPerDataCallback: function (aStream: Pointer): ma_int32; cdecl;
+  AAudioStream_getFramesPerBurst: function (aStream: Pointer): ma_int32; cdecl;
+  AAudioStream_requestStart: function (aStream: Pointer): ma_int32; cdecl;
+  AAudioStream_requestStop: function (aStream: Pointer): ma_int32; cdecl;
+
+function ma_aaudio_get_proc (const aName: PAnsiChar): Pointer;
+begin
+{$IFDEF FPC}
+  Result := GetProcAddress(TLibHandle(AAudioHandle), aName);
+{$ELSE}
+  Result := dlsym(AAudioHandle, aName);
+{$ENDIF}
+end;
+
+function ma_aaudio_load: Boolean;
+var
+  libName: AnsiString;
+begin
+  if AAudioLoaded then
+    Exit(True);
+  if AAudioLoadAttempted then
+    Exit(False);
+  AAudioLoadAttempted := True;
+
+  libName := AAudioLib;
+{$IFDEF FPC}
+  AAudioHandle := NativeUInt(LoadLibrary(PAnsiChar(libName)));
+  if AAudioHandle = 0 then
+  begin
+    ma_backend_log(ma_log_level_warning, 'AAudio: libaaudio.so could not be loaded');
+    Exit(False);
+  end;
+{$ELSE}
+  AAudioHandle := NativeUInt(dlopen(PAnsiChar(libName), RTLD_LAZY));
+  if AAudioHandle = 0 then
+  begin
+    ma_backend_log(ma_log_level_warning, 'AAudio: libaaudio.so could not be loaded');
+    Exit(False);
+  end;
+{$ENDIF}
+
+  @AAudio_createStreamBuilder := ma_aaudio_get_proc('AAudio_createStreamBuilder');
+  @AAudioStreamBuilder_delete := ma_aaudio_get_proc('AAudioStreamBuilder_delete');
+  @AAudioStreamBuilder_setDeviceId := ma_aaudio_get_proc('AAudioStreamBuilder_setDeviceId');
+  @AAudioStreamBuilder_setDirection := ma_aaudio_get_proc('AAudioStreamBuilder_setDirection');
+  @AAudioStreamBuilder_setSharingMode := ma_aaudio_get_proc('AAudioStreamBuilder_setSharingMode');
+  @AAudioStreamBuilder_setFormat := ma_aaudio_get_proc('AAudioStreamBuilder_setFormat');
+  @AAudioStreamBuilder_setChannelCount := ma_aaudio_get_proc('AAudioStreamBuilder_setChannelCount');
+  @AAudioStreamBuilder_setSampleRate := ma_aaudio_get_proc('AAudioStreamBuilder_setSampleRate');
+  @AAudioStreamBuilder_setBufferCapacityInFrames := ma_aaudio_get_proc('AAudioStreamBuilder_setBufferCapacityInFrames');
+  @AAudioStreamBuilder_setFramesPerDataCallback := ma_aaudio_get_proc('AAudioStreamBuilder_setFramesPerDataCallback');
+  @AAudioStreamBuilder_setDataCallback := ma_aaudio_get_proc('AAudioStreamBuilder_setDataCallback');
+  @AAudioStreamBuilder_setErrorCallback := ma_aaudio_get_proc('AAudioStreamBuilder_setErrorCallback');
+  @AAudioStreamBuilder_setPerformanceMode := ma_aaudio_get_proc('AAudioStreamBuilder_setPerformanceMode');
+  @AAudioStreamBuilder_setUsage := ma_aaudio_get_proc('AAudioStreamBuilder_setUsage');
+  @AAudioStreamBuilder_setContentType := ma_aaudio_get_proc('AAudioStreamBuilder_setContentType');
+  @AAudioStreamBuilder_setInputPreset := ma_aaudio_get_proc('AAudioStreamBuilder_setInputPreset');
+  @AAudioStreamBuilder_setAllowedCapturePolicy := ma_aaudio_get_proc('AAudioStreamBuilder_setAllowedCapturePolicy');
+  @AAudioStreamBuilder_openStream := ma_aaudio_get_proc('AAudioStreamBuilder_openStream');
+
+  @AAudioStream_close := ma_aaudio_get_proc('AAudioStream_close');
+  @AAudioStream_getState := ma_aaudio_get_proc('AAudioStream_getState');
+  @AAudioStream_waitForStateChange := ma_aaudio_get_proc('AAudioStream_waitForStateChange');
+  @AAudioStream_getFormat := ma_aaudio_get_proc('AAudioStream_getFormat');
+  @AAudioStream_getChannelCount := ma_aaudio_get_proc('AAudioStream_getChannelCount');
+  @AAudioStream_getSampleRate := ma_aaudio_get_proc('AAudioStream_getSampleRate');
+  @AAudioStream_getBufferCapacityInFrames := ma_aaudio_get_proc('AAudioStream_getBufferCapacityInFrames');
+  @AAudioStream_getFramesPerDataCallback := ma_aaudio_get_proc('AAudioStream_getFramesPerDataCallback');
+  @AAudioStream_getFramesPerBurst := ma_aaudio_get_proc('AAudioStream_getFramesPerBurst');
+  @AAudioStream_requestStart := ma_aaudio_get_proc('AAudioStream_requestStart');
+  @AAudioStream_requestStop := ma_aaudio_get_proc('AAudioStream_requestStop');
+
+  if not Assigned(AAudio_createStreamBuilder) or
+     not Assigned(AAudioStreamBuilder_delete) or
+     not Assigned(AAudioStreamBuilder_setDeviceId) or
+     not Assigned(AAudioStreamBuilder_setDirection) or
+     not Assigned(AAudioStreamBuilder_setSharingMode) or
+     not Assigned(AAudioStreamBuilder_setFormat) or
+     not Assigned(AAudioStreamBuilder_setChannelCount) or
+     not Assigned(AAudioStreamBuilder_setSampleRate) or
+     not Assigned(AAudioStreamBuilder_setBufferCapacityInFrames) or
+     not Assigned(AAudioStreamBuilder_setFramesPerDataCallback) or
+     not Assigned(AAudioStreamBuilder_setDataCallback) or
+     not Assigned(AAudioStreamBuilder_setErrorCallback) or
+     not Assigned(AAudioStreamBuilder_setPerformanceMode) or
+     not Assigned(AAudioStreamBuilder_setUsage) or
+     not Assigned(AAudioStreamBuilder_setContentType) or
+     not Assigned(AAudioStreamBuilder_setInputPreset) or
+     not Assigned(AAudioStreamBuilder_openStream) or
+     not Assigned(AAudioStream_close) or
+     not Assigned(AAudioStream_getState) or
+     not Assigned(AAudioStream_waitForStateChange) or
+     not Assigned(AAudioStream_getFormat) or
+     not Assigned(AAudioStream_getChannelCount) or
+     not Assigned(AAudioStream_getSampleRate) or
+     not Assigned(AAudioStream_getBufferCapacityInFrames) or
+     not Assigned(AAudioStream_getFramesPerDataCallback) or
+     not Assigned(AAudioStream_getFramesPerBurst) or
+     not Assigned(AAudioStream_requestStart) or
+     not Assigned(AAudioStream_requestStop) then
+  begin
+    ma_backend_log(ma_log_level_warning, 'AAudio: libaaudio.so is missing required entry points');
+    Exit(False);
+  end;
+
+  AAudioLoaded := True;
+  Result := True;
+end;
 
 { --- helpers -------------------------------------------------------------- }
 function ma_aaudio_to_result (aCode: ma_int32): ma_result;
@@ -373,7 +463,8 @@ begin
   if FCapture then
   begin
     AAudioStreamBuilder_setInputPreset(aBuilder, AAUDIO_INPUT_PRESET_GENERIC);
-    AAudioStreamBuilder_setAllowedCapturePolicy(aBuilder, AAUDIO_ALLOW_CAPTURE_BY_ALL);
+    if Assigned(AAudioStreamBuilder_setAllowedCapturePolicy) then
+      AAudioStreamBuilder_setAllowedCapturePolicy(aBuilder, AAUDIO_ALLOW_CAPTURE_BY_ALL);
   end
   else
   begin
@@ -650,6 +741,11 @@ end;
 
 function ma_aaudio_backend_create: TmaDeviceBackend;
 begin
+  if not ma_aaudio_load then
+  begin
+    ma_backend_log(ma_log_level_warning, 'AAudio: backend unavailable, falling back to Null');
+    Exit(nil);
+  end;
   Result := TmaAAudioBackend.Create;
 end;
 

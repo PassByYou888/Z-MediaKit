@@ -38,7 +38,6 @@ interface
 uses
   SysUtils,
   {$IFDEF MSWINDOWS}Windows,{$ENDIF}
-  {$IFDEF LINUX}Linux, UnixType,{$ENDIF}
   {$IFNDEF MSWINDOWS}Classes,{$ENDIF}
   SyncObjs, Z.h264.Types, Z.h264.Common, Z.h264.Util, Z.h264.Parameters, Z.h264.Frame, Z.h264.stream, Z.h264.Stats, Z.h264.Loopfilter,
   Z.h264.Intra_pred, Z.h264.Motion_comp, Z.h264.Motion_est, Z.h264.RateControl, Z.h264.Image_LIB, Z.h264.MB_encoder, Z.Core;
@@ -169,31 +168,16 @@ type
 
 implementation
 
-{ Wall-clock seconds from a monotonic high-resolution counter. Windows uses the
-  performance counter; Linux uses clock_gettime(CLOCK_MONOTONIC). Both return
-  seconds as Double so the diagnostic timers are platform independent. }
+{ Wall-clock seconds from Z.Core's portable monotonic tick counter.
+  GetTimeTick() returns 64-bit milliseconds on every supported compiler
+  target (Windows, Linux, macOS, Android, FPC), so no platform-specific
+  timing API or unit is required. Stage timings are quantized to 1 ms;
+  UpdateAutoTuning compares a scale-invariant ratio and guards against
+  the 0/0 case when fast stages both round down to zero. }
 function NowQPC: Double;
-{$IFDEF MSWINDOWS}
-var
-  f, c: Int64;
 begin
-  QueryPerformanceFrequency(f);
-  QueryPerformanceCounter(c);
-  if f > 0 then
-      Result := c / f
-  else
-      Result := 0;
+  Result := GetTimeTick() / 1000.0;
 end;
-{$ELSE}
-var
-  ts: TTimeSpec;
-begin
-  if clock_gettime(CLOCK_MONOTONIC, @ts) = 0 then
-      Result := ts.tv_sec + ts.tv_nsec / 1.0E9
-  else
-      Result := 0;
-end;
-{$ENDIF}
 
 constructor TH264SliceWorker.Create(const AIndex: int32_t; const AOwner: TObject);
 begin
@@ -552,7 +536,9 @@ begin
   // cost in joinT; skip tuning for that frame
   if createdNow then
       Exit;
-  if (FCurSlices < FThreads) and (joinT <= mainT * 1.25) then
+  // GetTimeTick has 1 ms resolution: a sub-millisecond main slice can round
+  // to zero. Skip that indeterminate 0/0 case instead of eagerly growing.
+  if (FCurSlices < FThreads) and (mainT > 0) and (joinT <= mainT * 1.25) then
     begin
       // workers finished before/with the caller thread: caller is the critical
       // path -> double the slice count (lazy workers spawn on the next frame)

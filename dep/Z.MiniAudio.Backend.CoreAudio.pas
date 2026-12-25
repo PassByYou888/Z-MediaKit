@@ -1,7 +1,7 @@
 { ****************************************************************************** }
 { * Z.MiniAudio.Backend.CoreAudio                                            * }
 { * ------------------------------------------------------------------------ * }
-{ * macOS / iOS backend built on AudioUnit (AudioToolbox) plus the HAL device * }
+{ * macOS / iOS backend built on AudioUnit plus the HAL device objects    * }
 { * objects from CoreAudio.                                                   * }
 { *                                                                          * }
 { * Playback uses the default output unit; capture uses the HAL unit with     * }
@@ -27,7 +27,7 @@ interface
 {$IFDEF FPC}
   { FPC cannot attach a dylib to an external declaration, so the Apple frameworks are
     put on the link line explicitly. Delphi uses the absolute framework paths instead. }
-  {$LINKFRAMEWORK AudioToolbox}
+  {$LINKFRAMEWORK AudioUnit}
   {$LINKFRAMEWORK CoreAudio}
   {$LINKFRAMEWORK CoreFoundation}
 {$ENDIF}
@@ -93,7 +93,7 @@ uses
 const
   { Frameworks are addressed through their absolute paths, which is what the
     dyld expects for Apple system libraries. }
-  AudioToolboxPath = '/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox';
+  AudioUnitPath    = '/System/Library/Frameworks/AudioUnit.framework/AudioUnit';
   CoreAudioPath    = '/System/Library/Frameworks/CoreAudio.framework/CoreAudio';
   CoreFoundationPath = '/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation';
 
@@ -184,64 +184,64 @@ function AudioComponentFindNext (aComponent: Pointer; aDesc: PAudioComponentDesc
   {$IFDEF FPC}
   cdecl; external name 'AudioComponentFindNext';
 {$ELSE}
-  cdecl; external AudioToolboxPath name '_AudioComponentFindNext';
+  cdecl; external AudioUnitPath name 'AudioComponentFindNext';
 {$ENDIF}
 function AudioComponentInstanceNew (aComponent: Pointer; out aInstance: Pointer): OSStatus;
   {$IFDEF FPC}
   cdecl; external name 'AudioComponentInstanceNew';
 {$ELSE}
-  cdecl; external AudioToolboxPath name '_AudioComponentInstanceNew';
+  cdecl; external AudioUnitPath name 'AudioComponentInstanceNew';
 {$ENDIF}
 function AudioComponentInstanceDispose (aInstance: Pointer): OSStatus;
   {$IFDEF FPC}
   cdecl; external name 'AudioComponentInstanceDispose';
 {$ELSE}
-  cdecl; external AudioToolboxPath name '_AudioComponentInstanceDispose';
+  cdecl; external AudioUnitPath name 'AudioComponentInstanceDispose';
 {$ENDIF}
 function AudioUnitSetProperty (aUnit: Pointer; aProperty, aScope, aElement: UInt32;
   aData: Pointer; aDataSize: UInt32): OSStatus;
   {$IFDEF FPC}
   cdecl; external name 'AudioUnitSetProperty';
 {$ELSE}
-  cdecl; external AudioToolboxPath name '_AudioUnitSetProperty';
+  cdecl; external AudioUnitPath name 'AudioUnitSetProperty';
 {$ENDIF}
 function AudioUnitGetProperty (aUnit: Pointer; aProperty, aScope, aElement: UInt32;
   aData: Pointer; var aDataSize: UInt32): OSStatus;
   {$IFDEF FPC}
   cdecl; external name 'AudioUnitGetProperty';
 {$ELSE}
-  cdecl; external AudioToolboxPath name '_AudioUnitGetProperty';
+  cdecl; external AudioUnitPath name 'AudioUnitGetProperty';
 {$ENDIF}
 function AudioUnitInitialize (aUnit: Pointer): OSStatus;
   {$IFDEF FPC}
   cdecl; external name 'AudioUnitInitialize';
 {$ELSE}
-  cdecl; external AudioToolboxPath name '_AudioUnitInitialize';
+  cdecl; external AudioUnitPath name 'AudioUnitInitialize';
 {$ENDIF}
 function AudioUnitUninitialize (aUnit: Pointer): OSStatus;
   {$IFDEF FPC}
   cdecl; external name 'AudioUnitUninitialize';
 {$ELSE}
-  cdecl; external AudioToolboxPath name '_AudioUnitUninitialize';
+  cdecl; external AudioUnitPath name 'AudioUnitUninitialize';
 {$ENDIF}
 function AudioOutputUnitStart (aUnit: Pointer): OSStatus;
   {$IFDEF FPC}
   cdecl; external name 'AudioOutputUnitStart';
 {$ELSE}
-  cdecl; external AudioToolboxPath name '_AudioOutputUnitStart';
+  cdecl; external AudioUnitPath name 'AudioOutputUnitStart';
 {$ENDIF}
 function AudioOutputUnitStop (aUnit: Pointer): OSStatus;
   {$IFDEF FPC}
   cdecl; external name 'AudioOutputUnitStop';
 {$ELSE}
-  cdecl; external AudioToolboxPath name '_AudioOutputUnitStop';
+  cdecl; external AudioUnitPath name 'AudioOutputUnitStop';
 {$ENDIF}
 function AudioUnitRender (aUnit: Pointer; aFlags: Pointer; aTimeStamp: Pointer;
   aBus, aFrames: UInt32; aData: Pointer): OSStatus;
   {$IFDEF FPC}
   cdecl; external name 'AudioUnitRender';
 {$ELSE}
-  cdecl; external AudioToolboxPath name '_AudioUnitRender';
+  cdecl; external AudioUnitPath name 'AudioUnitRender';
 {$ENDIF}
 
 function AudioObjectGetPropertyDataSize (aObject: UInt32; aAddress: PAudioObjectPropertyAddress;
@@ -249,7 +249,7 @@ function AudioObjectGetPropertyDataSize (aObject: UInt32; aAddress: PAudioObject
   {$IFDEF FPC}
   cdecl; external name 'AudioObjectGetPropertyDataSize';
 {$ELSE}
-  cdecl; external CoreAudioPath name '_AudioObjectGetPropertyDataSize';
+  cdecl; external CoreAudioPath name 'AudioObjectGetPropertyDataSize';
 {$ENDIF}
 { aData points at the caller's buffer; aSize is in/out, exactly like the C API. }
 function AudioObjectGetPropertyData (aObject: UInt32; aAddress: PAudioObjectPropertyAddress;
@@ -257,7 +257,7 @@ function AudioObjectGetPropertyData (aObject: UInt32; aAddress: PAudioObjectProp
   {$IFDEF FPC}
   cdecl; external name 'AudioObjectGetPropertyData';
 {$ELSE}
-  cdecl; external CoreAudioPath name '_AudioObjectGetPropertyData';
+  cdecl; external CoreAudioPath name 'AudioObjectGetPropertyData';
 {$ENDIF}
 
 function CFStringGetCString (aString: Pointer; aBuffer: PAnsiChar; aBufferSize: NativeInt;
@@ -265,13 +265,13 @@ function CFStringGetCString (aString: Pointer; aBuffer: PAnsiChar; aBufferSize: 
   {$IFDEF FPC}
   cdecl; external name 'CFStringGetCString';
 {$ELSE}
-  cdecl; external CoreFoundationPath name '_CFStringGetCString';
+  cdecl; external CoreFoundationPath name 'CFStringGetCString';
 {$ENDIF}
 procedure CFRelease (aObject: Pointer);
   {$IFDEF FPC}
   cdecl; external name 'CFRelease';
 {$ELSE}
-  cdecl; external CoreFoundationPath name '_CFRelease';
+  cdecl; external CoreFoundationPath name 'CFRelease';
 {$ENDIF}
 
 const

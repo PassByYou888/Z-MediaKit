@@ -395,7 +395,7 @@ const
       {$IFDEF FPC}
       {$L mp3_sse2_win64.obj}
       {$ELSE}
-      {$LINK mp3_sse2_win64.obj}
+      {$L mp3_sse2_win64.obj}
       {$ENDIF}
     {$ENDIF}
   {$ENDIF}
@@ -404,7 +404,7 @@ const
       {$IFDEF FPC}
       {$L mp3_sse2_linux64.obj}
       {$ELSE}
-      {$LINK mp3_sse2_linux64.obj}
+      {$L mp3_sse2_linux64.obj}
       {$ENDIF}
     {$ENDIF}
   {$ENDIF}
@@ -413,7 +413,7 @@ const
       {$IFDEF FPC}
       {$L mp3_sse2_macos64.obj}
       {$ELSE}
-      {$LINK mp3_sse2_macos64.obj}
+      {$L mp3_sse2_macos64.obj}
       {$ENDIF}
     {$ENDIF}
   {$ENDIF}

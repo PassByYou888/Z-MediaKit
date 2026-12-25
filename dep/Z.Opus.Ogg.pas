@@ -1029,21 +1029,34 @@ begin
     ch := Channels;
     frameLen := FrameSamples * ch;
     SetLength(framePcm, frameLen);
-    for frame := 0 to frameCount - 1 do
+    // FPC 3.2.2 i386 rejects 64-bit loop counters (error 4007); keep
+    // these chunk loops as explicit Int64 while loops for Win32 parity.
+    frame := 0;
+    while frame < frameCount do
     begin
       // Zero the whole frame first so padding frames at the end are silence.
-      for i := 0 to frameLen - 1 do framePcm[i] := 0;
+      i := 0;
+      while i < frameLen do
+      begin
+        framePcm[i] := 0;
+        Inc(i);
+      end;
       base := frame * Int64(FrameSamples);
       if base < totalFrames then
       begin
         copyFrames := totalFrames - base;
         if copyFrames > Int64(FrameSamples) then copyFrames := Int64(FrameSamples);
-        for i := 0 to copyFrames * ch - 1 do
+        i := 0;
+        while i < copyFrames * ch do
+        begin
           framePcm[i] := PCM[base * ch + i];
+          Inc(i);
+        end;
       end;
       n := enc.Encode(framePcm, packet);
       if n <= 0 then Exit;
       if not writer.WritePacket(@packet[0], LongInt(n), FrameSamples) then Exit;
+      Inc(frame);
     end;
     if not writer.Finish(Int64(PreSkip) + totalFrames) then Exit;
     Result := True;

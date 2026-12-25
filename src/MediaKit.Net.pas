@@ -455,7 +455,7 @@ begin
     {$IFDEF FPC}
     fpClose(LongInt(AHandle));
     {$ELSE}
-    Posix.UniStd.close(LongInt(AHandle));
+    Posix.UniStd.__close(LongInt(AHandle));
     {$ENDIF}
   {$ENDIF}
 end;
@@ -550,7 +550,11 @@ var
     {$ENDIF}
   {$ELSE}
   h: Integer;
-  sl: Integer;
+    {$IFDEF FPC}
+    sl: TSockLen;
+    {$ELSE}
+    sl: socklen_t;
+    {$ENDIF}
   {$ENDIF}
   sa: array[0..127] of Byte;
 begin
@@ -774,7 +778,15 @@ end;
 function NetGetSockOptionRaw(AHandle: TNetHandle; ALevel, AOption: Integer;
   AValue: Pointer; var ALength: Integer): Boolean;
 var
+  {$IFDEF MSWINDOWS}
   l: LongInt;
+  {$ELSE}
+    {$IFDEF FPC}
+    l: TSockLen;
+    {$ELSE}
+    l: socklen_t;
+    {$ENDIF}
+  {$ENDIF}
 begin
   l := ALength;
   {$IFDEF MSWINDOWS}

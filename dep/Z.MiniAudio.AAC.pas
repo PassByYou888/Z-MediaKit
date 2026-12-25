@@ -499,8 +499,14 @@ begin
   ch := FInfo.Channels;
   src := @FPcm[FCursor * ch];
   dst := PSingle(aDst);
-  for i := 0 to NativeUInt(want) * NativeUInt(ch) - 1 do
+  // FPC 3.2.2 i386 rejects a 64-bit loop counter (error 4007), so copy
+  // the interleaved sample span with an explicit 64-bit while loop.
+  i := 0;
+  while i < want * ma_uint64(ch) do
+  begin
     dst[i] := src[i];
+    Inc(i);
+  end;
   Inc(FCursor, want);
   aFramesRead := want;
   Result := MA_SUCCESS;

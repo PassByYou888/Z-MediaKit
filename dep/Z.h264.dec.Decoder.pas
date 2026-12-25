@@ -202,34 +202,15 @@ type
 implementation
 
 uses
-  {$IFDEF MSWINDOWS}Windows,{$ENDIF}
-  {$IFDEF LINUX}Linux, UnixType,{$ENDIF}
   SyncObjs;
 
-{ Wall-clock seconds from a monotonic high-resolution counter. Windows uses the
-  performance counter; Linux uses clock_gettime(CLOCK_MONOTONIC). }
+{ Wall-clock seconds from Z.Core's portable monotonic tick counter.
+  GetTimeTick() returns 64-bit milliseconds on every supported compiler
+  target, so the decoder diagnostics need no platform-specific timing API. }
 function DecNowQPC: Double;
-{$IFDEF MSWINDOWS}
-var
-  f, c: Int64;
 begin
-  QueryPerformanceFrequency(f);
-  QueryPerformanceCounter(c);
-  if f > 0 then
-      Result := c / f
-  else
-      Result := 0;
+  Result := GetTimeTick() / 1000.0;
 end;
-{$ELSE}
-var
-  ts: TTimeSpec;
-begin
-  if clock_gettime(CLOCK_MONOTONIC, @ts) = 0 then
-      Result := ts.tv_sec + ts.tv_nsec / 1.0E9
-  else
-      Result := 0;
-end;
-{$ENDIF}
 
 type
   TH264DecodeWorker = class(TCore_Thread)

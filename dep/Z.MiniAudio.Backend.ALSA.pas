@@ -19,7 +19,7 @@ unit Z.MiniAudio.Backend.ALSA;
 
 interface
 
-{$IFDEF LINUX}
+{$IF Defined(LINUX) and not Defined(ANDROID)}
 
 uses
   SysUtils, Classes,
@@ -83,7 +83,7 @@ function ma_alsa_backend_create: TmaDeviceBackend;
 
 implementation
 
-{$IFDEF LINUX}
+{$IF Defined(LINUX) and not Defined(ANDROID)}
 
 uses
   Z.MiniAudio.Convert;
@@ -100,36 +100,36 @@ const
   SND_PCM_NONBLOCK = 1;
 
 function snd_pcm_open (var aPcm: Pointer; const aName: PAnsiChar; aStream, aMode: Integer): Integer; cdecl;
-  external 'asound.so.2' name 'snd_pcm_open';
+  external 'libasound.so.2' name 'snd_pcm_open';
 function snd_pcm_close (aPcm: Pointer): Integer; cdecl;
-  external 'asound.so.2' name 'snd_pcm_close';
+  external 'libasound.so.2' name 'snd_pcm_close';
 function snd_pcm_set_params (aPcm: Pointer; aFormat, aAccess, aChannels: Integer;
   aRate: Cardinal; aSoftResample, aLatency: Cardinal): Integer; cdecl;
-  external 'asound.so.2' name 'snd_pcm_set_params';
+  external 'libasound.so.2' name 'snd_pcm_set_params';
 function snd_pcm_writei (aPcm: Pointer; aBuf: Pointer; aFrames: NativeUInt): NativeInt; cdecl;
-  external 'asound.so.2' name 'snd_pcm_writei';
+  external 'libasound.so.2' name 'snd_pcm_writei';
 function snd_pcm_readi (aPcm: Pointer; aBuf: Pointer; aFrames: NativeUInt): NativeInt; cdecl;
-  external 'asound.so.2' name 'snd_pcm_readi';
+  external 'libasound.so.2' name 'snd_pcm_readi';
 function snd_pcm_recover (aPcm: Pointer; aErr: Integer; aSilent: Integer): Integer; cdecl;
-  external 'asound.so.2' name 'snd_pcm_recover';
+  external 'libasound.so.2' name 'snd_pcm_recover';
 function snd_pcm_drain (aPcm: Pointer): Integer; cdecl;
-  external 'asound.so.2' name 'snd_pcm_drain';
+  external 'libasound.so.2' name 'snd_pcm_drain';
 function snd_pcm_drop (aPcm: Pointer): Integer; cdecl;
-  external 'asound.so.2' name 'snd_pcm_drop';
+  external 'libasound.so.2' name 'snd_pcm_drop';
 function snd_pcm_prepare (aPcm: Pointer): Integer; cdecl;
-  external 'asound.so.2' name 'snd_pcm_prepare';
+  external 'libasound.so.2' name 'snd_pcm_prepare';
 function snd_strerror (aErr: Integer): PAnsiChar; cdecl;
-  external 'asound.so.2' name 'snd_strerror';
+  external 'libasound.so.2' name 'snd_strerror';
 
 { --- device name hints ---------------------------------------------------- }
 type
   PPsnd_device_name_hint = ^Pointer;
 function snd_device_name_hint (aCard: Integer; const aIface: PAnsiChar; var aHints: Pointer): Integer; cdecl;
-  external 'asound.so.2' name 'snd_device_name_hint';
+  external 'libasound.so.2' name 'snd_device_name_hint';
 function snd_device_name_free_hint (aHints: Pointer): Integer; cdecl;
-  external 'asound.so.2' name 'snd_device_name_free_hint';
+  external 'libasound.so.2' name 'snd_device_name_free_hint';
 function snd_device_name_get_hint (const aHint: Pointer; const aId: PAnsiChar): PAnsiChar; cdecl;
-  external 'asound.so.2' name 'snd_device_name_get_hint';
+  external 'libasound.so.2' name 'snd_device_name_get_hint';
 
 function ma_alsa_format (aFormat: ma_format): Integer;
 begin
