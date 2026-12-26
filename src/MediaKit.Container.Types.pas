@@ -18,7 +18,7 @@ uses
 type
   TContainerFormat = (cfMP4, cfMKV, cfFLAC);
   TTrackKind = (tkVideo, tkAudio);
-  TCodecKind = (ckUnknown, ckH264, ckH265, ckMP3, ckAAC, ckFLAC, ckOpus);
+  TCodecKind = (ckUnknown, ckH264, ckH265, ckMP3, ckAAC, ckFLAC, ckOpus, ckGIF);
   TCodecSet = set of TCodecKind;
 
   { One sample as stored in a container. PTS, DTS and Duration are expressed in
@@ -418,6 +418,7 @@ begin
     ckAAC: Result := 'AAC';
     ckFLAC: Result := 'FLAC';
     ckOpus: Result := 'Opus';
+    ckGIF: Result := 'GIF (LZW)';
   else
     Result := 'Unknown';
   end;
@@ -432,6 +433,7 @@ begin
     ckAAC: Result := 'mp4a';
     ckFLAC: Result := 'fLaC';
     ckOpus: Result := 'Opus';
+    ckGIF: Result := 'GIF ';
   else
     Result := '    ';
   end;
@@ -451,13 +453,15 @@ begin
     Result := ckFLAC
   else if ACodecID = 'A_OPUS' then
     Result := ckOpus
+  else if ACodecID = 'V_GIF' then
+    Result := ckGIF
   else
     Result := ckUnknown;
 end;
 
 function IsSupportedVideoCodec(ACodec: TCodecKind): Boolean;
 begin
-  Result := ACodec in [ckH264, ckH265];
+  Result := ACodec in [ckH264, ckH265, ckGIF];
 end;
 
 function IsSupportedAudioCodec(ACodec: TCodecKind): Boolean;

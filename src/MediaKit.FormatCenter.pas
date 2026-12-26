@@ -36,7 +36,8 @@ type
     mffWav,          // RIFF/WAVE PCM interchange file
     mffH264AnnexB,   // raw H.264 Annex-B elementary stream
     mffH265AnnexB,   // raw H.265/HEVC Annex-B elementary stream
-    mffY4M           // YUV4MPEG2 raw video interchange ("YUV4MPEG2")
+    mffY4M,          // YUV4MPEG2 raw video interchange ("YUV4MPEG2")
+    mffGIF           // GIF87a/GIF89a image and animation stream
   );
 
   TMediaFileFormatInfo = record
@@ -277,7 +278,22 @@ const
      IsVideo: True;
      IsRawElementaryStream: True;
      HeaderDescription: 'YUV4MPEG2 token at offset 0';
-     Capabilities: 'test/interchange I/O for H.264/H.265 encoders: 4:2:0 YV12 frames')
+     Capabilities: 'test/interchange I/O for H.264/H.265 encoders: 4:2:0 YV12 frames'),
+
+    (Format: mffGIF;
+     Name: 'GIF (Graphics Interchange Format 87a/89a)';
+     CanonicalExtension: '.gif';
+     Extensions: '.gif';
+     MimeType: 'image/gif';
+     ContainerName: 'GIF87a/GIF89a stream (LSD, GCT/LCT, image blocks, extensions)';
+     Codec: ckGIF;
+     HasContainerFormat: False;
+     ContainerFormat: cfMP4;
+     IsAudio: False;
+     IsVideo: True;
+     IsRawElementaryStream: False;
+     HeaderDescription: '"GIF87a" or "GIF89a" at offset 0';
+     Capabilities: 'pure Pascal LZW decode/encode; GCT/LCT up to 256 colors; GCE transparency/delay/disposal; interlacing; NETSCAPE2.0 looping; delta-optimized animation frames')
   );
 
 function FormatCenterCount: Integer;
@@ -515,6 +531,11 @@ begin
   if HeaderStartsWith(AHeader, 0,
     [$59, $55, $56, $34, $4D, $50, $45, $47, $32]) then // YUV4MPEG2
     Exit(mffY4M);
+  if (Length(AHeader) >= 6) and
+    (AHeader[0] = Ord('G')) and (AHeader[1] = Ord('I')) and (AHeader[2] = Ord('F')) and
+    (AHeader[3] = Ord('8')) and ((AHeader[4] = Ord('7')) or (AHeader[4] = Ord('9'))) and
+    (AHeader[5] = Ord('a')) then // GIF87a / GIF89a
+    Exit(mffGIF);
   if HeaderStartsWith(AHeader, 0, [$4F, $67, $67, $53]) then // OggS
     begin
       if HeaderContainsAscii(AHeader, 'OpusHead') then
@@ -606,6 +627,7 @@ begin
     ckOpus: Result := '.opus (Ogg Opus); .mp4/.m4a/.mkv/.mka (container)';
     ckH264: Result := '.h264,.264 (raw Annex-B); .mp4 (MP4 container); .mkv (Matroska)';
     ckH265: Result := '.h265,.265,.hevc (raw Annex-B); .mp4 (MP4 container); .mkv (Matroska)';
+    ckGIF: Result := '.gif (GIF87a/GIF89a; still image and animation)';
   else
     Result := '';
   end;
