@@ -368,7 +368,7 @@ Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库
 <!-- ZMODELS:START -->
 ## 可用大模型（ModelScope PassByYou888）
 
-本项目的本地大模型由 [PassByYou888](https://www.modelscope.cn/organization/PassByYou888) 托管在 ModelScope，共 2 个适用模型；每个模型在本项目中的作用、原始发源地（上游）、许可与下载命令见 [MODELS.md](MODELS.md)，网站存档见 [zpascal.net/models.html](https://zpascal.net/models.html)。
+本项目的本地大模型由 [PassByYou888](https://www.modelscope.cn/organization/PassByYou888) 托管在 ModelScope，共 4 个适用模型；每个模型在本项目中的作用、原始发源地（上游）、许可与下载命令见 [MODELS.md](MODELS.md)，网站存档见 [zpascal.net/models.html](https://zpascal.net/models.html)。
 
-适用模型：`frcrn-ans-cirm-16k`、`zipformer-audio-tagging`
+适用模型：`frcrn-ans-cirm-16k`、`zipformer-audio-tagging`、`speech-eres2netv2-sv-zh-cn-16k`、`speech-campplus-speaker-diarization-common`
 <!-- ZMODELS:END -->
