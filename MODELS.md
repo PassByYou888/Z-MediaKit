@@ -1,6 +1,6 @@
 # Z-MediaKit 可用大模型（ModelScope PassByYou888）
 
-> 仓库：https://github.com/PassByYou888/Z-MediaKit ｜ 更新：2026-12-25 ｜ 适用模型：2 个
+> 仓库：https://github.com/PassByYou888/Z-MediaKit ｜ 更新：2026-12-26 ｜ 适用模型：4 个
 >
 > 本文件由 Z 系通用大模型库存档同一数据源（zmodels.json）生成。网站存档：https://zpascal.net/models.html ｜ ModelScope 总档案：https://www.modelscope.cn/datasets/PassByYou888/z-model-library-archive
 
@@ -14,6 +14,8 @@
 
 - `frcrn-ans-cirm-16k` — 语音增强（55.3 MiB）
 - `zipformer-audio-tagging` — 音频事件识别（65.2 MiB）
+- `speech-eres2netv2-sv-zh-cn-16k` — 声纹识别（68.4 MiB）
+- `speech-campplus-speaker-diarization-common` — 说话人日志（310.5 MiB）
 
 ## 模型清单与在本项目中的作用
 
@@ -38,6 +40,28 @@
 - 许可：Apache-2.0（可商用）
 - 下载：`modelscope download --model PassByYou888/zipformer-audio-tagging --local_dir ./models/zipformer-audio-tagging`
 - 单模型存档：https://www.modelscope.cn/models/PassByYou888/zipformer-audio-tagging ｜ 模型仓 ARCHIVE.md ｜ 总档案 models/zipformer-audio-tagging.md
+
+### 3. ERes2NetV2 中文说话人确认 16k
+
+- ModelScope 仓库：[PassByYou888/speech-eres2netv2-sv-zh-cn-16k](https://www.modelscope.cn/models/PassByYou888/speech-eres2netv2-sv-zh-cn-16k)
+- 在本项目的作用：音频声纹比对组件
+- 模型作用（通用）：阿里达摩院 3D-Speaker ERes2NetV2 中文通用说话人确认模型（约 68.4 MiB）：增强短时说话人识别，输入 16k 音频输出说话人嵌入；与 CAM++ 3D-Speaker 互补，用于声纹核验与聚类。
+- 任务类型 / 批次：声纹识别（Speaker Verification） · 第 5 批 · 1 个文件 · 68.4 MiB
+- 原始发源地（上游）：iic/speech_eres2netv2_sv_zh-cn_16k-common（ModelScope 上游官方 / 镜像仓） — https://www.modelscope.cn/models/iic/speech_eres2netv2_sv_zh-cn_16k-common
+- 许可：Apache-2.0（可商用）
+- 下载：`modelscope download --model PassByYou888/speech-eres2netv2-sv-zh-cn-16k --local_dir ./models/speech-eres2netv2-sv-zh-cn-16k`
+- 单模型存档：https://www.modelscope.cn/models/PassByYou888/speech-eres2netv2-sv-zh-cn-16k ｜ 模型仓 ARCHIVE.md ｜ 总档案 models/speech-eres2netv2-sv-zh-cn-16k.md
+
+### 4. CAM++ 说话人日志（多人对话角色区分）
+
+- ModelScope 仓库：[PassByYou888/speech-campplus-speaker-diarization-common](https://www.modelscope.cn/models/PassByYou888/speech-campplus-speaker-diarization-common)
+- 在本项目的作用：音视频对话角色区分组件
+- 模型作用（通用）：阿里达摩院 CAM++ 说话人日志系统（约 325 MiB）：VAD + 分段 + CAM++ 声纹 + 聚类，自动识别对话人数并输出说话人时间段；附 ONNX 人脸/主动说话人检测组件，适合会议、客服、采访等多说话人场景。
+- 任务类型 / 批次：说话人日志（Speaker Diarization） · 第 5 批 · 5 个文件 · 310.5 MiB
+- 原始发源地（上游）：iic/speech_campplus_speaker-diarization_common（ModelScope 上游官方 / 镜像仓） — https://www.modelscope.cn/models/iic/speech_campplus_speaker-diarization_common
+- 许可：Apache-2.0（可商用）
+- 下载：`modelscope download --model PassByYou888/speech-campplus-speaker-diarization-common --local_dir ./models/speech-campplus-speaker-diarization-common`
+- 单模型存档：https://www.modelscope.cn/models/PassByYou888/speech-campplus-speaker-diarization-common ｜ 模型仓 ARCHIVE.md ｜ 总档案 models/speech-campplus-speaker-diarization-common.md
 
 ## 相关链接
 
