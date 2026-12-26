@@ -11,7 +11,7 @@
 - 已验证平台与编译器：见第 3 节（只列仓库有记录者）。
 - 源码设计或可移植目标：1 条，见第 4 节。
 - 明确不支持或未实测：2 条，见第 4 节。
-- 统一结论：Windows x64 上 FPC 3.2.2 13/13 实验台编译与 smoke 通过；Delphi 13 仅 FMX 4 单元编译；其他平台未验证。
+- 统一结论：Windows x64 上 FPC 3.2.2 14/14 实验台编译与 smoke 通过；Delphi 13 仅 FMX 4 单元编译；GIF 编解码单元另在 Delphi 37 dcc64+dcc32 与 Linux x86_64 FPC 3.2.2 通过（2026-12-27）；其他平台未验证。
 
 ## 2. 兼容性分级图例
 
@@ -22,7 +22,8 @@
 
 ## 3. 已验证环境
 
-- Windows x64，FPC 3.2.2 Win64 / Release（2026-12-20）：13/13 实验台编译成功；`-smoke` 全部通过（3 台核心台 4/0、32/0、4/0；9 台自包含台合计 135 项通过、0 失败；`_191_MediaKit_OpenGLRenderLab` 17/0）。
+- Windows x64，FPC 3.2.2 Win64 / Release（2026-12-20 基线）：13/13 实验台编译成功；`-smoke` 全部通过（3 台核心台 4/0、32/0、4/0；9 台自包含台合计 135 项通过、0 失败；`_191_MediaKit_OpenGLRenderLab` 17/0）。
+- Windows x64，FPC 3.2.2 Win64 / Release（2026-12-27，GIF 合并后）：14/14 实验台（新增 `_192_MediaKit_GIFLab`）编译成功，`_192` `-smoke` 23/0；独立 Z-GIF 项目同一套 GIF 单元：Win FPC 41/41、Linux x86_64 FPC 3.2.2 29 PASS / 0 FAIL（3 项外部样本 SKIP）、Delphi 37 dcc64 + dcc32（pass=3 fail=0）。
 - `_191` 完成 OpenGL 渲染→抓帧→FFmpeg 编码→MediaKit MP4 封装→FFmpeg 解码完整闭环（GL 抓帧 15 帧，MediaKit 探针读到 1 条 H.264 轨道、15 个样本）。
 - Delphi 13 Win64 `dcc64`：FMX 四个绘制接口单元配合官方 Z 核心树编译通过（436,005 行，0 错误）；只编译，未用 Delphi 构建 `.lpi` 实验台。
 
@@ -34,7 +35,7 @@
 
 未验证或明确不支持：
 
-- Linux、macOS、Android 等：未实测；仅结构验证的预编译包不等于运行支持。
+- Linux、macOS、Android 等（MediaKit 主套件）：未实测；仅结构验证的预编译包不等于运行支持。GIF 编解码单元本身已在 Linux x86_64 FPC 3.2.2 实测通过（见第 3 节）。
 - Delphi 全量工程/实验台：未在 Delphi 下重建。
 
 ## 5. 编译器、语言模式与构建链

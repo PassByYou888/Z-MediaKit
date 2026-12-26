@@ -28,7 +28,7 @@
 
 ### 1.1 Z-MediaKit 本体（`src/`、`demo/`、`source-data/`、文档）
 
-- **文件**: `src/MediaKit.*.pas` 15 个单元；`demo/` 十三台 Lazarus/FPC 实验台；`source-data/`；根文档。
+- **文件**: `src/MediaKit.*.pas` 20 个单元（含 5 个来自同作者 Z-GIF 项目的纯 Pascal GIF 编解码单元）；`demo/` 十四台 Lazarus/FPC 实验台；`source-data/`；根文档。
 - **版权**: Copyright (C) 2026 老张 (PassByYou888)。
 - **许可**: GPL-3.0-or-later（与根许可相同）。
 - **说明**: 纯 Pascal 容器封装/解封装（MP4 / MKV / FLAC）、编解码调度、播放器、RTSP/RTMP 流媒体层

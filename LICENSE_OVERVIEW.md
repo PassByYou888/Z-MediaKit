@@ -17,7 +17,7 @@
 
 ## 2. 原创部分与许可范围
 
-`src/`、`demo/`、`source-data/` 与文档为作者原创；`dep/` 为编译与演示所需的依赖闭包，混合了作者原创单元、同作者音视频组件（Z-MP3、Z-AAC、Z-Flac、Z-Opus、Z-H264、Z-H265）与第三方组件。
+`src/`、`demo/`、`source-data/` 与文档为作者原创（其中 `src/MediaKit.GIF.*` 5 个纯 Pascal GIF 编解码单元来自同作者 Z-GIF 项目，GPL-3.0-or-later）；`dep/` 为编译与演示所需的依赖闭包，混合了作者原创单元、同作者音视频组件（Z-MP3、Z-AAC、Z-Flac、Z-Opus、Z-H264、Z-H265）与第三方组件。
 
 ## 3. 第三方组件与派生来源
 

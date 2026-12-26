@@ -1,8 +1,8 @@
-# demo — 十三台 MediaKit 实验台（Lazarus / Free Pascal）
+# demo — 十四台 MediaKit 实验台（Lazarus / Free Pascal）
 
-十三台演示都只依赖仓库内的 `..\src`、`..\dep` 与 `demo\_common`，不需要安装任何第三方组件。
-其中 `_179`～`_181` 是原有的三台核心实验台（读取 exe 同目录素材），`_182`～`_190` 是九台新增的
-自包含实验台（运行时由 `_common\MediaKitDemoMedia.pas` 即时生成合成音视频素材），`_191` 是
+十四台演示都只依赖仓库内的 `..\src`、`..\dep` 与 `demo\_common`，不需要安装任何第三方组件。
+其中 `_179`～`_181` 是原有的三台核心实验台（读取 exe 同目录素材），`_182`～`_190` 与 `_192` 是十台
+自包含实验台（运行时由 `_common\MediaKitDemoMedia.pas` 或实验台自身即时生成合成音视频 / 光栅素材），`_191` 是
 OpenGL 渲染→FFmpeg 9.0.2 编码→MediaKit 封装→FFmpeg 解码实验台（需要 FFmpeg 动态库）。
 
 所有窗口正文不小于 12pt，窗口顶部固定显示 **PURPOSE**（用途）与 **CLICK PATH**（点击路径）。
@@ -15,7 +15,7 @@ pmmake demo\pmmake.pms --dry-run
 pmmake demo\pmmake.pms --build --mode=Release
 ```
 
-`pmmake.pms` 会自动发现十三台 demo 的 `.lpr`：缺少 `.lpi` 时生成、已有 `.lpi` 时校正，并用
+`pmmake.pms` 会自动发现十四台 demo 的 `.lpr`：缺少 `.lpi` 时生成、已有 `.lpi` 时校正，并用
 `lazbuild` 构建；产物放在 `demo\Binary\`，单元中间文件放在 `demo\Temp\dcu\`（两者都已 gitignore）。
 也可以单独用 `lazbuild` 构建某个 `.lpi`。
 
@@ -24,14 +24,15 @@ pmmake demo\pmmake.pms --build --mode=Release
 
 ## 目录说明
 
-- `pmmake.pms`：十三台 demo 的统一构建脚本。
+- `pmmake.pms`：十四台 demo 的统一构建脚本。
 - `_common/`：共享界面外壳 `MediaKitDemoBase.pas`（统一布局、日志、日志落盘、截图与自测计数）与合成素材生成器 `MediaKitDemoMedia.pas`（用正弦音和移动色块生成 MP4/MKV/FLAC）。
 - `_179_MediaKit_EncodeLab/`：封装实验台（`.lpr/.lpi/.lfm/.pas`）。
 - `_180_MediaKit_MoviePlayer/`：原生播放器（`.lpr/.lpi/.lfm/.pas`）。
 - `_181_MediaKit_StreamLab/`：流媒体实验台（`.lpr/.lpi/.lfm/.pas`）。
 - `_182_MediaKit_FormatAtlas/` ～ `_190_MediaKit_QualityLadderLab/`：九台自包含实验台（`.lpr/.lpi/.pas`，界面由共享外壳在代码中创建）。
 - `_191_MediaKit_OpenGLRenderLab/`：OpenGL 渲染→FFmpeg 编码实验台（`.lpr/.lpi/_Form.pas`，额外依赖 Lazarus 的 `LazOpenGLContext` 包；右侧为实时 OpenGL 预览，运行输出 `*_gl_ffmpeg.mp4` 与 `*_gl_frame0.png`）。
-- `screenshots/`：十三张 q50 JPEG 窗口截图；每张都由对应 demo 的 `-smoke` 运行产生，原图为 exe 同目录 PNG。
+- `_192_MediaKit_GIFLab/`：纯 Pascal GIF 编解码实验台（`.lpr/.lpi/_Form.pas`，共享外壳 `MediaKitDemoBase`；右侧显示解码回读的第 0 帧，运行输出 `*_192_anim.gif` 与 `*_192_still.gif`）。
+- `screenshots/`：十四张 q50 JPEG 窗口截图；每张都由对应 demo 的 `-smoke` 运行产生，原图为 exe 同目录 PNG。
 - 每台运行日志写到 exe 同目录的 `*_run.log`，窗口截图写到 `*_screen.png`；`-smoke` 为无人工点击的自动自测开关。
 
 ## 三台核心实验台
@@ -51,10 +52,10 @@ pmmake demo\pmmake.pms --build --mode=Release
   - 点击路径：选 `Protocol` 与 `Mode` → 选内置 `File` → 设 `Port`（或 `URL`）→ `Start`；`Stop` 结束常驻 Serve。
   - 自测：`-smoke` pass=4 fail=0；启动时在 exe 同目录自建 4 份启动素材。
 
-## 九台自包含实验台
+## 十台自包含实验台
 
 - **`_182_MediaKit_FormatAtlas`**
-  - 用途：浏览 FormatCenter 注册的 11 个媒体配置，验证扩展名/MIME 查找、8 种魔数探测与编解码能力矩阵。
+  - 用途：浏览 FormatCenter 注册的 12 个媒体配置，验证扩展名/MIME 查找、8 种魔数探测与编解码能力矩阵。
   - 点击路径：`Run All Checks`（或 `Detect Magic Headers`）。
   - 自测：pass=9 fail=0。
 - **`_183_MediaKit_NalToolkitLab`**
@@ -89,6 +90,11 @@ pmmake demo\pmmake.pms --build --mode=Release
   - 用途：同一段 128x96 H.264 + MP3 分别以 QParam 22 / 30 / 38 编码，比较文件体积并验证高 QP 产物更小。
   - 点击路径：`Run All Checks`。
   - 自测：pass=9 fail=0。
+
+- **`_192_MediaKit_GIFLab`**
+  - 用途：用内置合成 6 帧动画通过 `MediaKit.GIF` 门面写出 GIF89a 动图与静态 GIF，回读全部帧逐像素比对，并验证 FormatCenter 的 `mffGIF` / `ckGIF` 注册、扩展名与 MIME 查找和能力矩阵；右侧预览解码回读的第 0 帧。
+  - 点击路径：`Run All Checks`（或 `-smoke`）；运行输出 `*_192_anim.gif`（2,140 B）、`*_192_still.gif`（788 B）。
+  - 自测：pass=23 fail=0。
 
 - **`_191_MediaKit_OpenGLRenderLab`**
   - 用途：验证渲染→编码→封装→解码链路：`TDrawEngine_OpenGL` 呈现渐变+移动光条场景，`CaptureToRaster` 抓 GL 帧，FFmpeg 9.0.2 `libx264` 编 15 帧，MediaKit 封 MP4，探针校验后再由 FFmpeg 解码回 15 帧。
@@ -151,5 +157,9 @@ pmmake demo\pmmake.pms --build --mode=Release
 ![OpenGLRenderLab](screenshots/_191_MediaKit_OpenGLRenderLab.jpg)
 
 `_191_MediaKit_OpenGLRenderLab`：OpenGL 渲染预览、抓帧、FFmpeg 9.0.2 编码与 MediaKit MP4 封装闭环（17/0）。
+
+![GIFLab](screenshots/_192_MediaKit_GIFLab.jpg)
+
+`_192_MediaKit_GIFLab`：纯 Pascal GIF87a/GIF89a 编解码、逐帧回读与格式中心接入（23/0）。
 
 第三方与许可信息见仓库根目录 [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)。

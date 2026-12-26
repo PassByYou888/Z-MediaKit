@@ -6,7 +6,7 @@
 ## 文件
 
 - **`codebuilder/Z-MediaKit.code_cfg`** — CodeBuilder 导出配置（11 条规则，编译并导出 `src/`、`dep/`、`demo/`）
-- **`pascal-unit-rewriter/job.json`** — Pascal Unit Rewrite 任务单（14 条 Unit 规则：`Z.MediaKit.*.pas` → `MediaKit.*.pas`）
+- **`pascal-unit-rewriter/job.json`** — Pascal Unit Rewrite 任务单（19 条 Unit 规则：14 条既有 `Z.MediaKit.*.pas` → `MediaKit.*.pas`，另 5 条记录 `Z.MediaKit.GIF.*` → `MediaKit.GIF.*` 的命名映射；GIF 单元实际以 Z-GIF 独立项目的 `GIF.*` 为源并入）
 - **`pascal-unit-rewriter/Z-MediaKit.OX2`** — 任务单生成的编辑原版模型
 - **`pascal-unit-rewriter/Z-MediaKit_Model.OX2`** — 供 `PRP.exe -M:` 使用的转换执行模型
 

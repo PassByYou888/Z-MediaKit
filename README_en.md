@@ -13,9 +13,9 @@ ships an audio-master A/V-synchronised native player. The core container, playba
 path needs no FFmpeg; the repository also ships an optional FFmpeg 9.0.2 Pascal adapter and
 LCL OpenGL / Delphi FMX rendering interfaces.
 
-- `src/` is the MediaKit core: 15 `MediaKit.*` units, including the optional `MediaKit.FFmpeg` adapter.
+- `src/` is the MediaKit core: 20 `MediaKit.*` units, including the optional `MediaKit.FFmpeg` adapter and five pure-Pascal GIF codec units.
 - `dep/` is the Z dependency closure — every source file needed to build ships with the repository, including the FFmpeg 9.0.2 binding, LCL OpenGL interface and Delphi FMX draw interfaces.
-- `demo/` contains 13 buildable Lazarus lab apps; 9 are fully self-contained, plus one OpenGL-render-to-FFmpeg lab.
+- `demo/` contains 14 buildable Lazarus lab apps; 10 are fully self-contained, plus one OpenGL-render-to-FFmpeg lab.
 - `source-data/` keeps the CodeBuilder config and PRP rename data for audit and replay.
 - License: **GPL-3.0-or-later** (third-party attribution in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).
 - Chinese docs: [`README.md`](README.md) · AI summary: [`llms.txt`](llms.txt)
@@ -30,12 +30,14 @@ LCL OpenGL / Delphi FMX rendering interfaces.
 - **Native player**: plays MP4/MKV, decodes video frames into `TMRaster`, sends audio through MiniAudio, and supports audio-master clock sync, seek, pause and volume. Main unit: `MediaKit.Player`.
 - **Streaming**: provides frame source/sink abstractions, Base64/Hex/NAL helpers, an RTSP client (OPTIONS/DESCRIBE/SETUP/PLAY/PAUSE/TEARDOWN, RTP depacketiser, TCP interleaved) and an RTMP client (handshake, chunk, AMF, publish/play). Main units: `MediaKit.Stream`, `MediaKit.RTSP`, `MediaKit.RTMP`, `MediaKit.Net`.
 - **Format centre**: maps extensions, MIME types, names and magic bytes into `TMediaFileFormat`, with codec-support queries. Main unit: `MediaKit.FormatCenter`.
+- **GIF codec**: pure-Pascal GIF87a/GIF89a encoding and decoding covering the LZW code stream, global/local colour tables, exact-colour and median-cut 256-colour quantisation, Floyd-Steinberg dithering, transparency, interlacing, comments and NETSCAPE2.0 looping, delta-optimised animation (trimmed bounding boxes with unchanged pixels made transparent) and frame compositing, with pixels crossing the API as Z raster `TMRaster` instances. Main units: `MediaKit.GIF`, `MediaKit.GIF.Types`, `MediaKit.GIF.LZW`, `MediaKit.GIF.Decoder`, `MediaKit.GIF.Encoder`.
 - **Optional FFmpeg 9.0.2 adapter**: `MediaKit.FFmpeg` provides `TMediaKitFFmpegEncoder` (`TMRaster` frames → FFmpeg H.264 → MediaKit MP4 mux), `TMediaKitFFmpegDecoder` (MP4 → `TMRaster` frames) and `MediaKitFFmpegLoad` dynamic-library loading and diagnostics. FFmpeg binaries are not committed; platform packages are provided as assets of this repository's [v1.0.0 Release](https://github.com/PassByYou888/Z-MediaKit/releases/tag/v1.0.0) and also from [FFMPEG-9.0.2-ForPascal Releases](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal/releases). Main unit: `MediaKit.FFmpeg`.
 - **Rendering interfaces**: `dep/` includes the Lazarus/LCL OpenGL presenter (`Z.DrawEngine.LCL.OpenGL`, `ZDrawEngineLCLOpenGL`) and Delphi FMX draw interfaces (`Z.DrawEngine.FMX`, `SlowFMX`, `ControlBoxForFMX`, `FMXCharacterMapBuilder`) to feed custom-drawn scenes and captures into the encoding pipeline.
 
-The codecs themselves are independent libraries by the same author, bundled in `dep/`
+The audio/video codecs themselves are independent libraries by the same author, bundled in `dep/`
 (`Z.MP3.*`, `Z.AAC.*`, `Z.FLAC.*`, `Z.Opus.*`, `Z.h264.*`, `Z.h265.*`, `Z.MiniAudio.*`) and wrapped
-by `MediaKit.Container.Codec`. FFmpeg 9.0.2 is an **optional external runtime**: the `Z.FFMPEG.*`
+by `MediaKit.Container.Codec`; the GIF codec lives directly in `src/MediaKit.GIF.*` (depending on the
+Z raster library in `dep/`, with no external library). FFmpeg 9.0.2 is an **optional external runtime**: the `Z.FFMPEG.*`
 binding source lives in `dep/`, and the application loads seven shared libraries at run time from a
 `prebuilt/<platform>` folder; nothing is linked statically and no DLL is shipped in this repository.
 
@@ -43,9 +45,9 @@ binding source lives in `dep/`, and the application loads seven shared libraries
 
 ## 2. Repository layout
 
-- `src/`: MediaKit core, 15 `MediaKit.*` units. `MediaKit.Container*.pas` covers container I/O, shared types, codec plumbing and encoding helpers; `MediaKit.FormatCenter.pas` is the format centre; `MediaKit.Net.pas` provides native sockets and polling; `MediaKit.Stream.pas` provides frame sources/sinks and stream helpers; `MediaKit.RTSP.pas` and `MediaKit.RTMP.pas` are the two protocol clients; `MediaKit.Player.pas` is the native A/V-synchronised player; `MediaKit.FFmpeg.pas` is the FFmpeg 9.0.2 adapter.
+- `src/`: MediaKit core, 20 `MediaKit.*` units. `MediaKit.Container*.pas` covers container I/O, shared types, codec plumbing and encoding helpers; `MediaKit.GIF*.pas` is the built-in pure-Pascal GIF codec; `MediaKit.FormatCenter.pas` is the format centre; `MediaKit.Net.pas` provides native sockets and polling; `MediaKit.Stream.pas` provides frame sources/sinks and stream helpers; `MediaKit.RTSP.pas` and `MediaKit.RTMP.pas` are the two protocol clients; `MediaKit.Player.pas` is the native A/V-synchronised player; `MediaKit.FFmpeg.pas` is the FFmpeg 9.0.2 adapter.
 - `dep/`: Z dependency closure, keeping the original `Z.*` names. It contains the Z base library (`Z.Core`, `Z.MemoryStream`, `Z.Json`, ...), raster library (`Z.MemoryRaster`, `Z.Agg.*`, `Z.JLS.*`, ...), audio codecs (`Z.MP3.*`, `Z.AAC.*`, `Z.FLAC.*`, `Z.Opus.*`) plus `Z.MiniAudio.*`, video codecs (`Z.h264.*`, `Z.h265.*` with Win64 SIMD `.obj` files), the FFmpeg 9.0.2 dynamic binding (`Z.FFMPEG.*.pas` / `.inc`), and LCL OpenGL / Delphi FMX draw interfaces. See [`dep/README.md`](dep/README.md) for file-level details.
-- `demo/`: 13 Lazarus/FPC lab apps, the shared build script `pmmake.pms`, shared UI/media helpers in `_common/`, and 13 screenshots under `screenshots/`.
+- `demo/`: 14 Lazarus/FPC lab apps, the shared build script `pmmake.pms`, shared UI/media helpers in `_common/`, and 14 screenshots under `screenshots/`.
 - `source-data/`: CodeBuilder configuration and PRP rename data for audit and replay.
 - `LICENSES/`: full third-party licence texts; `THIRD_PARTY_NOTICES.md`: file-level attribution; `LICENSE`: GPL-3.0-or-later.
 - Root documents: `README.md`, `README_en.md`, `llms.txt`.
@@ -124,7 +126,7 @@ Any single lab can also be built with `lazbuild`, for example:
 lazbuild demo\_187_MediaKit_AudioCodecMatrixLab\_187_MediaKit_AudioCodecMatrixLab.lpi
 ```
 
-All 13 apps are Lazarus/FPC projects (`_191` also uses the `LazOpenGLContext` package) that only depend on `src`, `dep` and `demo/_common`. Every
+All 14 apps are Lazarus/FPC projects (`_191` also uses the `LazOpenGLContext` package) that only depend on `src`, `dep` and `demo/_common`. Every
 screen uses at least 12 pt body text and prints its PURPOSE and CLICK PATH at the top. Each demo
 supports an unattended `-smoke` self-test, writes `*_run.log` and `*_screen.png` next to its
 executable.
@@ -135,14 +137,14 @@ executable.
 - **`_180_MediaKit_MoviePlayer`**: pure-Pascal MP4/MKV playback covering H.264/H.265 and the four audio codecs MP3/AAC/FLAC/Opus, MiniAudio output and audio-master A/V sync. Click path: choose a movie in `Movie` → `Open` → `Play` → drag `Seek` / `Volume` → `Stop`. `-smoke`: pass=32 fail=0. Test movies sit next to the exe; not committed.
 - **`_181_MediaKit_StreamLab`**: pure-Pascal RTSP / RTMP push and pull self-test. Click path: pick `Protocol` and `Mode` → pick a bundled `File` → set `Port` (or `URL`) → `Start`; `Stop` ends a held Serve. `-smoke`: pass=4 fail=0. Creates its four startup clips next to the exe on start.
 
-### 4.2 Container and stream labs (9 demos, fully self-contained)
+### 4.2 Container and stream labs (10 demos, fully self-contained)
 
-These nine apps share a window shell (`MediaKitDemoBase.pas`) and a synthetic media generator
+These ten apps share a window shell (`MediaKitDemoBase.pas`) and a synthetic media generator
 (`MediaKitDemoMedia.pas`) under `demo/_common/`. At runtime they encode the required clips from a
 sine tone and a moving colour pattern, so a fresh clone builds and runs them without any external
 assets.
 
-- **`_182_MediaKit_FormatAtlas`**: browses all 11 FormatCenter profiles and checks extension/MIME lookup, 8 magic-header detections and the codec capability matrix. Click path: `Run All Checks` (or `Detect Magic Headers`). `-smoke`: pass=9 fail=0.
+- **`_182_MediaKit_FormatAtlas`**: browses all 12 FormatCenter profiles and checks extension/MIME lookup, 8 magic-header detections and the codec capability matrix. Click path: `Run All Checks` (or `Detect Magic Headers`). `-smoke`: pass=9 fail=0.
 - **`_183_MediaKit_NalToolkitLab`**: verifies MediaKit.Stream Base64/Hex round trips, 4-byte length-prefixed NAL pack/split, H.264/H.265 NAL classification and parameter-set extraction. Click path: `Run All Checks` (or `Base64 / Hex Only`). `-smoke`: pass=21 fail=0.
 - **`_184_MediaKit_ContainerAnatomyLab`**: encodes an H.264 + MP3 MP4 in-process, then uses `TContainerReader` to print track metadata, sample counts, keyframe flags and re-read the first sample payload. Click path: `Run All Checks`. `-smoke`: pass=15 fail=0.
 - **`_185_MediaKit_DemuxRoundtripLab`**: demuxes a synthetic MP4 to raw H.264/MP3, checks Annex-B start codes and SPS/PPS, then remuxes into MKV and reopens it. Click path: `Run All Checks`. `-smoke`: pass=14 fail=0.
@@ -151,6 +153,7 @@ assets.
 - **`_188_MediaKit_RawMuxLab`**: demuxes first, then rebuilds MP4 and MKV with `ContainerMuxRawFilesEx` (explicit `ckMP3`) and `ContainerMuxRawFiles` (auto-detect). Click path: `Run All Checks`. `-smoke`: pass=15 fail=0.
 - **`_189_MediaKit_BitstreamStatsLab`**: encodes an H.264 + AAC MP4, splits every frame into NALs and reports min/max/average frame sizes, IDR/slice counts and the NAL-length field in avcC. Click path: `Run All Checks`. `-smoke`: pass=13 fail=0.
 - **`_190_MediaKit_QualityLadderLab`**: encodes one 128x96 H.264 + MP3 clip at QParam 22 / 30 / 38 and compares file sizes, checking that higher QP is smaller. Click path: `Run All Checks`. `-smoke`: pass=9 fail=0.
+- **`_192_MediaKit_GIFLab`**: writes a built-in synthetic 6-frame clip as an animated GIF89a and a still GIF through the `MediaKit.GIF` facade, decodes every frame back for a pixel-exact comparison, and verifies FormatCenter/Container.Types registration (`mffGIF` / `ckGIF`), extension and MIME lookup and capability queries; the right pane previews decoded frame 0. Click path: `Run All Checks` (or `-smoke`). `-smoke`: pass=23 fail=0.
 
 ### 4.3 OpenGL render + FFmpeg 9.0.2 lab (1 demo)
 
@@ -158,9 +161,15 @@ assets.
 
 See [`demo/README.md`](demo/README.md) for build details, folder map and per-demo screenshots.
 
-### 4.4 Verification summary (2026-12-20, FPC 3.2.2 Win64 / Release)
+### 4.4 GIF merge verification (2026-12-27, FPC 3.2.2 Win64 / Release)
 
-- All 13 labs compile: 13/13 successful.
+- `src/` gains five pure-Pascal GIF units (`MediaKit.GIF.Types/LZW/Decoder/Encoder` plus the `MediaKit.GIF` facade, 2,640 code lines); `FormatCenter` gains `mffGIF` (the 12th media profile) and `Container.Types` gains `ckGIF` (`V_GIF`, `GIF ` FourCC, video codec set).
+- `_192_MediaKit_GIFLab` builds and passes `-smoke`: pass=23 fail=0 (animated and still GIF output, pixel-exact round trip, `mffGIF`/`ckGIF` detection and queries; writes `_192_anim.gif` 2,140 B and `_192_still.gif` 788 B).
+- The same units in the standalone Z-GIF project passed Win FPC 41/41, Linux FPC 3.2.2 29 PASS / 0 FAIL and Delphi 37 dcc64 + dcc32 (pass=3 fail=0).
+
+### 4.5 Verification summary (2026-12-20, FPC 3.2.2 Win64 / Release)
+
+- All 13 labs compile: 13/13 successful (2026-12-20 baseline; 14/14 after the GIF merge, see 4.4).
 - All `-smoke` runs pass: the 3 core labs report 4/0, 32/0 and 4/0; the 9 self-contained labs report 135 passed and 0 failed in total; `_191_MediaKit_OpenGLRenderLab` reports 17/0 (FFmpeg `9.0.2-full_build-www.gyan.dev`, 15 GL frames captured, MediaKit probes 1 H.264 track with 15 samples, FFmpeg decodes 15 frames back).
 - The 9 new self-contained labs were run from an empty local folder: each generated its own media, log and window screenshot without any asset outside the repository.
 - Fixed `MediaKit.FormatCenter` extension-lookup priority: `.mp4` now resolves to the canonical `mffMP4` profile instead of being claimed by the `mffM4A` alias; `.m4a` still resolves to `mffM4A`.
@@ -179,7 +188,8 @@ See [`demo/README.md`](demo/README.md) for build details, folder map and per-dem
 - After the licence remediation (clean AES/Int128, attribution headers, GPL licence files) the full build and smoke runs passed again;
 - No `Z.MediaKit` / `Z.MediaKit.*` references remain under `src/` or `demo/`;
 - All 9 self-contained labs pass; `_187` covers the four audio codec paths across MP4/MKV/native FLAC, while `_182` covers every FormatCenter profile and detection rule;
-- The FFmpeg 9.0.2 dynamic binding (`Z.FFMPEG.*`) and `MediaKit.FFmpeg` adapter are integrated and tested; `_191` closes the OpenGL → GL capture → FFmpeg encode → MediaKit MP4 → FFmpeg decode loop (17/0); the four FMX draw interface units compile with Delphi 13.
+- The FFmpeg 9.0.2 dynamic binding (`Z.FFMPEG.*`) and `MediaKit.FFmpeg` adapter are integrated and tested; `_191` closes the OpenGL → GL capture → FFmpeg encode → MediaKit MP4 → FFmpeg decode loop (17/0); the four FMX draw interface units compile with Delphi 13;
+- GIF codec (2026-12-27): five pure-Pascal `src/MediaKit.GIF.*` units merged, `mffGIF` / `ckGIF` added to FormatCenter and Container.Types, `_192_MediaKit_GIFLab` builds and reports 23/0; the standalone Z-GIF project passed Win/Linux FPC and Delphi dcc64+dcc32 tests.
 
 **Limits and not covered**
 
@@ -190,7 +200,7 @@ See [`demo/README.md`](demo/README.md) for build details, folder map and per-dem
 - RTSP/RTMP are client implementations (pull + push); there is no server/listener mode (the Serve button in the demo is a self-test stub);
 - Containers cover MP4 / MKV / FLAC (no TS/WebM/MOV); H.265 encoding is an intra-IRAP subset and does not aim for x265 parity;
 - Only Windows x64 was actually compiled; Linux/macOS MiniAudio backends ship in `dep/` but are not exercised by CI;
-- The 3 core labs still read fixtures next to the exe by design; use the 9 self-contained labs for zero-asset demos.
+- The 3 core labs still read fixtures next to the exe by design; use the 10 self-contained labs for zero-asset demos.
 
 ---
 
@@ -239,6 +249,7 @@ The Z audio/video family consists of **audio/video application frameworks**, **b
 - **Basic video support libraries (video codecs, standalone repositories)**
   - **[Z-H264](https://github.com/PassByYou888/Z-H264)** — pure-Pascal H.264 Baseline codec library: Annex-B stream Reader/Writer facade, slice-parallel multithreaded encoder, multithreaded decoder, Win64 x64 SIMD, GPL-3.0-or-later.
   - **[Z-H265](https://github.com/PassByYou888/Z-H265)** — pure-Pascal H.265/HEVC intra-IRAP codec library: Annex-B stream Reader/Writer facade, 16x16-CTB intra encoder and decoder, slice-parallel multithreading and frame-batch decoding, Win64 x64 SIMD, GPL-3.0-or-later.
+  - **[Z-GIF](https://github.com/PassByYou888/Z-GIF)** — pure-Pascal GIF87a/GIF89a codec library: full LZW, palette quantisation and dithering, transparency and interlacing, delta-optimised animation encoding, frame compositing, `TMRaster` facade, three LCL labs, GPL-3.0-or-later.
 - **Basic audio support libraries (audio codecs, mutually independent)**
   - **[Z-MP3](https://github.com/PassByYou888/Z-MP3)** — standalone pure-Pascal MP3 codec library (MPEG-1 Layer III encoder + decoder with WAV / ID3 / Xing-LAME support).
   - **[Z-AAC](https://github.com/PassByYou888/Z-AAC)** — standalone pure-Pascal AAC-LC codec library (ADTS / M4A / WAV I/O).
@@ -247,7 +258,7 @@ The Z audio/video family consists of **audio/video application frameworks**, **b
 - **Build tool**: **[Z-PasMake / pmmake](https://github.com/PassByYou888/Z-PasMake)** — generates and builds the demo projects of these repositories.
 - **Optional external runtime**: **[FFMPEG-9.0.2-ForPascal](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal)** — Pascal dynamic binding, documentation and ten-platform prebuilt shared libraries (Releases). Z-MediaKit ships the binding in `dep/` and connects it to rendering output through `MediaKit.FFmpeg`, without changing the independence of the pure-Pascal stack.
 
-**Where this repository fits**: this repository (Z-MediaKit) is the **application framework** on the audio/video side. It gathers the **basic video support libraries** [Z-H264](https://github.com/PassByYou888/Z-H264) (`Z.h264.*`) and [Z-H265](https://github.com/PassByYou888/Z-H265) (`Z.h265.*`) and the **basic audio support libraries** [Z-MP3](https://github.com/PassByYou888/Z-MP3) (`Z.MP3.*`), [Z-AAC](https://github.com/PassByYou888/Z-AAC) (`Z.AAC.*`), [Z-Flac](https://github.com/PassByYou888/Z-Flac) (`Z.FLAC.*`) and [Z-Opus](https://github.com/PassByYou888/Z-Opus) (`Z.Opus.*`), together with the MiniAudio playback subset (for the full audio application framework see [MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)), inside its `dep/`, then adds its own MP4 / MKV / FLAC containers, native player and RTSP/RTMP streaming to form a complete pure-Pascal audio/video stack. Each upstream library remains a standalone repository; this repository does not remove their independence.
+**Where this repository fits**: this repository (Z-MediaKit) is the **application framework** on the audio/video side. It gathers the **basic video support libraries** [Z-H264](https://github.com/PassByYou888/Z-H264) (`Z.h264.*`), [Z-H265](https://github.com/PassByYou888/Z-H265) (`Z.h265.*`) and [Z-GIF](https://github.com/PassByYou888/Z-GIF) (`MediaKit.GIF.*` built into `src/`) and the **basic audio support libraries** [Z-MP3](https://github.com/PassByYou888/Z-MP3) (`Z.MP3.*`), [Z-AAC](https://github.com/PassByYou888/Z-AAC) (`Z.AAC.*`), [Z-Flac](https://github.com/PassByYou888/Z-Flac) (`Z.FLAC.*`) and [Z-Opus](https://github.com/PassByYou888/Z-Opus) (`Z.Opus.*`), together with the MiniAudio playback subset (for the full audio application framework see [MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)), inside its `dep/`, then adds its own MP4 / MKV / FLAC containers, native player and RTSP/RTMP streaming to form a complete pure-Pascal audio/video stack. Each upstream library remains a standalone repository; this repository does not remove their independence.
 
 ---
 
@@ -266,10 +277,10 @@ Classified by source files:
 
 ## Code Statistics
 
-- Code lines (non-empty, non-comment): 350,128
-- Physical lines: 439,037
+- Code lines (non-empty, non-comment): 350,059
+- Physical lines: 439,826
 - Code files: 518
-- Language breakdown: Pascal 346,498 (99.0%); ASM 3,458 (1.0%); Shell/Bat/PS 172 (0.0%)
+- Language breakdown: Pascal 348,659 (99.6%); ASM 1,166 (0.3%); Shell/Bat/PS 234 (0.1%)
 - Counting rules: code lines are non-empty, non-comment lines; binaries and form/project descriptor files are excluded.
 
 ---
@@ -280,15 +291,15 @@ Classified by source files:
 >
 > No project is conjured out of thin air: every project is built through repeated failures, setbacks, and retries, which is the normal way an AI agent develops software. Before agents and the AI era became mainstream, the author also frequently overturned his own designs and architectures; each overturn was a step forward, and each overturn meant starting over from scratch. Traces of this evolution can be seen in projects such as ZServer4D and in the path from ZNet to ZNetV2.
 
-- Source size: about 4,217,642 tokens (estimated at 3.34 characters/token)
-- Estimated token consumption: about 84,352,840 input tokens, about 33,741,136 output tokens
-- DeepSeek (deepseek-v4-pro daytime): about ¥1,670 ($235)
-- Claude (Claude Sonnet 5.5/5.6): about ¥3,593 ($506)
-- GPT (GPT-6.2 Sol): about ¥3,593 ($506)
+- Source size: about 4,248,332 tokens (estimated at 3.34 characters/token)
+- Estimated token consumption: about 84,966,640 input tokens, about 33,986,656 output tokens
+- DeepSeek (deepseek-v4-pro daytime): about ¥1,682 ($237)
+- Claude (Claude Sonnet 5.5/5.6): about ¥3,619 ($510)
+- GPT (GPT-6.2 Sol): about ¥3,619 ($510)
 
 ---
 
-## 7. Screenshots: all 13 labs, captured live
+## 7. Screenshots: all 14 labs, captured live
 
 Every screenshot below was produced by the matching demo's `-smoke` run. Originals are PNG; q50 JPEG
 versions are stored in the repository.
@@ -345,12 +356,16 @@ versions are stored in the repository.
 
 ![OpenGLRenderLab](demo/screenshots/_191_MediaKit_OpenGLRenderLab.jpg)
 
+### `_192_MediaKit_GIFLab`: pure-Pascal GIF encode/decode and format-centre integration (pass=23 fail=0)
+
+![GIFLab](demo/screenshots/_192_MediaKit_GIFLab.jpg)
+
 ---
 
 ## 8. Author and links
 
 - Author: Lao Zhang (PassByYou888), 2026
-- Sibling repositories (the Z audio/video technology family): [Z-H264](https://github.com/PassByYou888/Z-H264), [Z-H265](https://github.com/PassByYou888/Z-H265), [Z-MP3](https://github.com/PassByYou888/Z-MP3), [Z-AAC](https://github.com/PassByYou888/Z-AAC), [Z-Flac](https://github.com/PassByYou888/Z-Flac), [Z-Opus](https://github.com/PassByYou888/Z-Opus), [MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal), [FFMPEG-9.0.2-ForPascal](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal)
+- Sibling repositories (the Z audio/video technology family): [Z-GIF](https://github.com/PassByYou888/Z-GIF), [Z-H264](https://github.com/PassByYou888/Z-H264), [Z-H265](https://github.com/PassByYou888/Z-H265), [Z-MP3](https://github.com/PassByYou888/Z-MP3), [Z-AAC](https://github.com/PassByYou888/Z-AAC), [Z-Flac](https://github.com/PassByYou888/Z-Flac), [Z-Opus](https://github.com/PassByYou888/Z-Opus), [MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal), [FFMPEG-9.0.2-ForPascal](https://github.com/PassByYou888/FFMPEG-9.0.2-ForPascal)
 - Licensing: [`LICENSE`](LICENSE) · [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) · [`LICENSES/`](LICENSES/)
 
 <!-- ZMODELS:START -->

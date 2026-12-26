@@ -1,9 +1,9 @@
-# demo — thirteen MediaKit lab applications (Lazarus / Free Pascal)
+# demo — fourteen MediaKit lab applications (Lazarus / Free Pascal)
 
-All thirteen demos depend only on `..\src`, `..\dep` and `demo\_common` from this repository — no
+All fourteen demos depend only on `..\src`, `..\dep` and `demo\_common` from this repository — no
 third-party packages need to be installed. `_179`–`_181` are the three original core labs (they read
-fixtures next to the executable); `_182`–`_190` are nine new self-contained labs whose media is
-generated at runtime by `_common\MediaKitDemoMedia.pas`; `_191` is the OpenGL render → FFmpeg 9.0.2
+fixtures next to the executable); `_182`–`_190` and `_192` are ten self-contained labs whose media is
+generated at runtime by `_common\MediaKitDemoMedia.pas` or by the lab itself; `_191` is the OpenGL render → FFmpeg 9.0.2
 encode → MediaKit mux → FFmpeg decode lab (needs the FFmpeg shared libraries).
 
 Every screen uses at least 12 pt body text and shows **PURPOSE** and **CLICK PATH** at the top.
@@ -16,7 +16,7 @@ pmmake demo\pmmake.pms --dry-run
 pmmake demo\pmmake.pms --build --mode=Release
 ```
 
-`pmmake.pms` discovers the thirteen `.lpr` files: it generates a missing `.lpi` or corrects an existing
+`pmmake.pms` discovers the fourteen `.lpr` files: it generates a missing `.lpi` or corrects an existing
 one, then builds with `lazbuild`. Outputs go to `demo\Binary\` and compiler intermediates to
 `demo\Temp\dcu\` (both are gitignored). A single lab can also be built directly with `lazbuild`
 using its `.lpi`.
@@ -26,14 +26,15 @@ The repository commits sources, forms, `.lpi` files and the pmmake script. Delph
 
 ## Folder map
 
-- `pmmake.pms`: shared build script for all thirteen demos.
+- `pmmake.pms`: shared build script for all fourteen demos.
 - `_common/`: shared window shell `MediaKitDemoBase.pas` (layout, logging, live/final log, screenshot and smoke counters) and synthetic media generator `MediaKitDemoMedia.pas` (sine tone + moving colour pattern encoded into MP4/MKV/FLAC).
 - `_179_MediaKit_EncodeLab/`: encode lab (`.lpr/.lpi/.lfm/.pas`).
 - `_180_MediaKit_MoviePlayer/`: native player (`.lpr/.lpi/.lfm/.pas`).
 - `_181_MediaKit_StreamLab/`: streaming lab (`.lpr/.lpi/.lfm/.pas`).
 - `_182_MediaKit_FormatAtlas/` through `_190_MediaKit_QualityLadderLab/`: nine self-contained labs (`.lpr/.lpi/.pas`; their UI is created in code by the shared shell).
 - `_191_MediaKit_OpenGLRenderLab/`: OpenGL render → FFmpeg encode lab (`.lpr/.lpi/_Form.pas`, also needs the Lazarus `LazOpenGLContext` package; live OpenGL preview on the right, writes `*_gl_ffmpeg.mp4` and `*_gl_frame0.png`).
-- `screenshots/`: thirteen q50 JPEG window screenshots, each produced by the matching demo's `-smoke` run from its PNG original.
+- `_192_MediaKit_GIFLab/`: pure-Pascal GIF codec lab (`.lpr/.lpi/_Form.pas` on the shared `MediaKitDemoBase` shell; previews decoded frame 0 on the right, writes `*_192_anim.gif` and `*_192_still.gif`).
+- `screenshots/`: fourteen q50 JPEG window screenshots, each produced by the matching demo's `-smoke` run from its PNG original.
 - Every demo writes `*_run.log` and `*_screen.png` next to the exe; `-smoke` runs the unattended self-test.
 
 ## The three core labs
@@ -53,10 +54,10 @@ The repository commits sources, forms, `.lpi` files and the pmmake script. Delph
   - Click path: pick `Protocol` and `Mode` → pick a bundled `File` → set `Port` (or `URL`) → `Start`; `Stop` ends a held Serve.
   - Smoke: pass=4 fail=0; creates four startup clips next to the exe on start.
 
-## The nine self-contained labs
+## The ten self-contained labs
 
 - **`_182_MediaKit_FormatAtlas`**
-  - Purpose: browse all 11 FormatCenter profiles and verify extension/MIME lookup, 8 magic-header detections and the codec capability matrix.
+  - Purpose: browse all 12 FormatCenter profiles and verify extension/MIME lookup, 8 magic-header detections and the codec capability matrix.
   - Click path: `Run All Checks` (or `Detect Magic Headers`).
   - Smoke: pass=9 fail=0.
 - **`_183_MediaKit_NalToolkitLab`**
@@ -91,6 +92,11 @@ The repository commits sources, forms, `.lpi` files and the pmmake script. Delph
   - Purpose: encode one 128x96 H.264 + MP3 clip at QParam 22 / 30 / 38 and compare file sizes, checking that higher QP is smaller.
   - Click path: `Run All Checks`.
   - Smoke: pass=9 fail=0.
+
+- **`_192_MediaKit_GIFLab`**
+  - Purpose: writes a built-in synthetic 6-frame clip as an animated GIF89a and a still GIF through the `MediaKit.GIF` facade, decodes every frame back pixel-exact, and checks FormatCenter `mffGIF` / `ckGIF` registration, extension and MIME lookup and capability queries; the right pane previews decoded frame 0.
+  - Click path: `Run All Checks` (or `-smoke`); writes `*_192_anim.gif` (2,140 B) and `*_192_still.gif` (788 B).
+  - Smoke: pass=23 fail=0.
 
 - **`_191_MediaKit_OpenGLRenderLab`**
   - Purpose: prove the render → encode → mux → decode chain: `TDrawEngine_OpenGL` presents a gradient + moving-bar scene, `CaptureToRaster` grabs the GL frame, FFmpeg 9.0.2 `libx264` encodes 15 frames, MediaKit muxes MP4, the reader probes it, and FFmpeg decodes 15 frames back.
@@ -154,5 +160,9 @@ versions are provided here.
 ![OpenGLRenderLab](screenshots/_191_MediaKit_OpenGLRenderLab.jpg)
 
 `_191_MediaKit_OpenGLRenderLab`: OpenGL render preview, GL capture, FFmpeg 9.0.2 encode and MediaKit MP4 mux loop (17/0).
+
+![GIFLab](screenshots/_192_MediaKit_GIFLab.jpg)
+
+`_192_MediaKit_GIFLab`: pure-Pascal GIF87a/GIF89a encode/decode, pixel-exact frame round trip and format-centre integration (23/0).
 
 See [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) for third-party and licence details.

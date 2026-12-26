@@ -19,7 +19,12 @@
     { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.Player.pas", "new_name": "MediaKit.Player.pas" },
     { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.RTMP.pas", "new_name": "MediaKit.RTMP.pas" },
     { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.RTSP.pas", "new_name": "MediaKit.RTSP.pas" },
-    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.Stream.pas", "new_name": "MediaKit.Stream.pas" }
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.Stream.pas", "new_name": "MediaKit.Stream.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.GIF.Types.pas", "new_name": "MediaKit.GIF.Types.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.GIF.LZW.pas", "new_name": "MediaKit.GIF.LZW.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.GIF.Decoder.pas", "new_name": "MediaKit.GIF.Decoder.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.GIF.Encoder.pas", "new_name": "MediaKit.GIF.Encoder.pas" },
+    { "source": "R:\\Z-MediaKit\\src\\Z.MediaKit.GIF.pas", "new_name": "MediaKit.GIF.pas" }
   ],
   "symbols": [],
   "custom": []

@@ -7,7 +7,7 @@ audited and replayed.
 ## Files
 
 - **`codebuilder/Z-MediaKit.code_cfg`** — CodeBuilder export configuration (11 rules producing `src/`, `dep/`, `demo/`)
-- **`pascal-unit-rewriter/job.json`** — Pascal Unit Rewrite job (14 Unit rules: `Z.MediaKit.*.pas` → `MediaKit.*.pas`)
+- **`pascal-unit-rewriter/job.json`** — Pascal Unit Rewrite job (19 Unit rules: the 14 original `Z.MediaKit.*.pas` → `MediaKit.*.pas` renames plus 5 records mapping `Z.MediaKit.GIF.*` → `MediaKit.GIF.*`; the GIF units were actually merged from the standalone Z-GIF project's `GIF.*` sources)
 - **`pascal-unit-rewriter/Z-MediaKit.OX2`** — Authoring workspace model produced from the job
 - **`pascal-unit-rewriter/Z-MediaKit_Model.OX2`** — Execution model passed to `PRP.exe -M:`
 
