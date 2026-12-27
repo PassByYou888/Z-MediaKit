@@ -9,6 +9,7 @@ object StreamLabForm: T_181_MediaKit_StreamLabForm
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -16
+  Font.Quality = fqCleartypeNatural
   Font.Name = 'Segoe UI'
   Font.Style = []
   Position = poScreenCenter
@@ -35,6 +36,7 @@ object StreamLabForm: T_181_MediaKit_StreamLabForm
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWhite
       Font.Height = -24
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Segoe UI'
       Font.Style = [fsBold]
       ParentFont = False
@@ -50,6 +52,7 @@ object StreamLabForm: T_181_MediaKit_StreamLabForm
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWhite
       Font.Height = -16
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Segoe UI'
       ParentFont = False
       WordWrap = True
@@ -210,6 +213,7 @@ object StreamLabForm: T_181_MediaKit_StreamLabForm
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText
     Font.Height = -16
+    Font.Quality = fqCleartypeNatural
     Font.Name = 'Consolas'
     ParentFont = False
     ReadOnly = True

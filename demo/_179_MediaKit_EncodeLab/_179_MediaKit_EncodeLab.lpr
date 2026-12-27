@@ -21,6 +21,7 @@ uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   SysUtils, Interfaces, Forms, LCLProc,
   _179_MediaKit_EncodeLabForm;
+{$R *.res}
 
 type
   TExcLogger = class
@@ -52,6 +53,8 @@ end;
 var
   LLogger: TExcLogger;
 begin
+  RequireDerivedFormResource := True;
+  Application.Scaled := True;
   Application.Initialize;
   Application.Title := 'MediaKit Encode Lab';
   LLogger := TExcLogger.Create;

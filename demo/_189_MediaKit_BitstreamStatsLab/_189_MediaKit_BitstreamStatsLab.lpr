@@ -8,11 +8,14 @@ uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   SysUtils, Interfaces, Forms, LCLProc,
   _189_MediaKit_BitstreamStatsLabForm;
+{$R *.res}
 
 var
   DemoForm: TBitstreamStatsLabForm;
 
 begin
+  RequireDerivedFormResource := True;
+  Application.Scaled := True;
   Application.Initialize;
   Application.Title := 'Z-MediaKit Demo';
   Application.MainFormOnTaskbar := True;

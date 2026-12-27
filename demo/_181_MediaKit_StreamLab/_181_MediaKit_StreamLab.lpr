@@ -25,6 +25,7 @@ uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   SysUtils, Interfaces, Forms, LCLProc,
   _181_MediaKit_StreamLabForm;
+{$R *.res}
 
 type
   TExcLogger = class
@@ -56,6 +57,8 @@ end;
 var
   LLogger: TExcLogger;
 begin
+  RequireDerivedFormResource := True;
+  Application.Scaled := True;
   Application.Initialize;
   Application.Title := 'MediaKit Stream Lab';
   LLogger := TExcLogger.Create;

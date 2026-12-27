@@ -8,11 +8,14 @@ uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   SysUtils, Interfaces, Forms, LCLProc,
   _187_MediaKit_AudioCodecMatrixLabForm;
+{$R *.res}
 
 var
   DemoForm: TAudioCodecMatrixLabForm;
 
 begin
+  RequireDerivedFormResource := True;
+  Application.Scaled := True;
   Application.Initialize;
   Application.Title := 'Z-MediaKit Demo';
   Application.MainFormOnTaskbar := True;

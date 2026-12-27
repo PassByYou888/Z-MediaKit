@@ -8,11 +8,14 @@ uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   SysUtils, Interfaces, Forms, LCLProc,
   _190_MediaKit_QualityLadderLabForm;
+{$R *.res}
 
 var
   DemoForm: TQualityLadderLabForm;
 
 begin
+  RequireDerivedFormResource := True;
+  Application.Scaled := True;
   Application.Initialize;
   Application.Title := 'Z-MediaKit Demo';
   Application.MainFormOnTaskbar := True;

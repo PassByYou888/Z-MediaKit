@@ -8,11 +8,14 @@ uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   SysUtils, Interfaces, Forms, LCLProc,
   _183_MediaKit_NalToolkitLabForm;
+{$R *.res}
 
 var
   DemoForm: TNalToolkitLabForm;
 
 begin
+  RequireDerivedFormResource := True;
+  Application.Scaled := True;
   Application.Initialize;
   Application.Title := 'Z-MediaKit Demo';
   Application.MainFormOnTaskbar := True;

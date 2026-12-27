@@ -8,11 +8,14 @@ uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   SysUtils, Interfaces, Forms, LCLProc,
   _184_MediaKit_ContainerAnatomyLabForm;
+{$R *.res}
 
 var
   DemoForm: TContainerAnatomyLabForm;
 
 begin
+  RequireDerivedFormResource := True;
+  Application.Scaled := True;
   Application.Initialize;
   Application.Title := 'Z-MediaKit Demo';
   Application.MainFormOnTaskbar := True;

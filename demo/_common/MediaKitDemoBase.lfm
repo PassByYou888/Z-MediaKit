@@ -8,6 +8,7 @@ object MediaKitDemoForm: TMediaKitDemoForm
   ClientWidth = 1100
   Font.CharSet = ANSI_CHARSET
   Font.Height = -16
+  Font.Quality = fqCleartypeNatural
   Font.Name = 'Segoe UI'
   LCLVersion = '4.8.0.0'
   object FStack: TPanel
@@ -40,6 +41,7 @@ object MediaKitDemoForm: TMediaKitDemoForm
         Caption = 'MediaKit Demo'
         Font.CharSet = ANSI_CHARSET
         Font.Height = -24
+        Font.Quality = fqCleartypeNatural
         Font.Name = 'Segoe UI'
         Layout = tlCenter
         ParentFont = False
@@ -133,6 +135,7 @@ object MediaKitDemoForm: TMediaKitDemoForm
     Align = alClient
     Font.CharSet = ANSI_CHARSET
     Font.Height = -16
+    Font.Quality = fqCleartypeNatural
     Font.Name = 'Consolas'
     Lines.Strings = (
       'FMemo'

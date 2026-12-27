@@ -24,6 +24,7 @@ uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   SysUtils, Interfaces, Forms, LCLProc,
   _180_MediaKit_MoviePlayerForm;
+{$R *.res}
 
 type
   TExcLogger = class
@@ -55,6 +56,8 @@ end;
 var
   LLogger: TExcLogger;
 begin
+  RequireDerivedFormResource := True;
+  Application.Scaled := True;
   Application.Initialize;
   Application.Title := 'MediaKit Movie Player';
   LLogger := TExcLogger.Create;
